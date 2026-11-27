@@ -117,6 +117,18 @@
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="Class_26_LangChain_RAG_HR_Assistant_Notes.html">26 · LangChain HR assistant</a>
                   </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_27_LangGraph_Foundations_Notes.html">27 · LangGraph foundations</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_28_LangGraph_Workflows_Notes.html">28 · LangGraph workflows</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_29_General_Discussion_Notes.html">29 · General discussion</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_30_LlamaIndex_Foundations_Notes.html">30 · LlamaIndex foundations</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_31_LlamaIndex_Hybrid_Retrieval_and_Fusion_Notes.html">31 · Hybrid retrieval and fusion</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_32_LlamaIndex_Reranking_and_RAG_Evaluation_Notes.html">32 · Reranking and RAG evaluation</a>
+                  </li>
               </ul>
               <ul class="current">
                 <li class="toctree-l1 current"><a class="reference internal current" href="#">Quick revision</a>
@@ -173,6 +185,18 @@
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#class-26-building-a-langchain-rag-hr-assistant">Class 26: Building a LangChain RAG HR Assistant</a>
     </li>
+    <li class="toctree-l2"><a class="reference internal" href="#class-27-langgraph-foundations-state-nodes-edges-and-memory">Class 27: LangGraph Foundations - State, Nodes, Edges and Memory</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#class-28-langgraph-workflows-agents-memory-and-subgraphs">Class 28: LangGraph Workflows - Agents, Memory and Subgraphs</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#class-29-general-discussion-and-course-roadmap">Class 29: General Discussion and Course Roadmap</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#class-30-llamaindex-foundations-chunking-and-retrieval">Class 30: LlamaIndex Foundations, Chunking and Retrieval</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#class-31-llamaindex-hybrid-retrieval-and-fusion">Class 31: LlamaIndex Hybrid Retrieval and Fusion</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#class-32-llamaindex-reranking-and-rag-evaluation">Class 32: LlamaIndex Reranking and RAG Evaluation</a>
+    </li>
     </ul>
                 </li>
               </ul>
@@ -204,7 +228,7 @@
             <div class="section" itemprop="articleBody">
               
                 <h1 id="production-ai-llm-engineering-quick-revision">Production AI / LLM Engineering — Quick Revision<a class="headerlink" href="#production-ai-llm-engineering-quick-revision" title="Permanent link">&para;</a></h1>
-<p>Key pointers from all 26 documented classes. Open the linked chapter for explanations, code, diagrams, Q&amp;A, and practice actions.</p>
+<p>Key pointers from all 32 documented classes. Open the linked chapter for explanations, code, diagrams, Q&amp;A, and practice actions.</p>
 <p><a href="index.html">Course index</a></p>
 <h2 id="class-01-induction-and-the-research-to-production-roadmap">Class 01: Induction and the Research-to-Production Roadmap<a class="headerlink" href="#class-01-induction-and-the-research-to-production-roadmap" title="Permanent link">&para;</a></h2>
 <p><a href="Class_01_Induction_and_Course_Roadmap_Notes.html">Full class notes</a></p>
@@ -810,11 +834,80 @@
 <li>Corpus size, retrieval size, prompt size, embedding cost and output cost are related but distinct quantities.</li>
 </ul>
 <hr />
+<h2 id="class-27-langgraph-foundations-state-nodes-edges-and-memory">Class 27: LangGraph Foundations - State, Nodes, Edges and Memory<a class="headerlink" href="#class-27-langgraph-foundations-state-nodes-edges-and-memory" title="Permanent link">&para;</a></h2>
+<p><a href="Class_27_LangGraph_Foundations_Notes.html">Full class notes</a></p>
+<ul>
+<li>A graph is explicit state plus node functions plus fixed or conditional edges.</li>
+<li>Nodes return partial updates; they do not mutate every state key automatically.</li>
+<li>Use reducers such as <code>add_messages</code> when updates should accumulate or merge.</li>
+<li><code>TypedDict</code> documents the expected dictionary shape but does not validate values at runtime.</li>
+<li>A compiled graph can be invoked or streamed; adding a checkpointer enables thread-scoped persistence.</li>
+<li>An in-memory checkpointer is a learning/demo choice, not durable storage.</li>
+<li>A route node need not be an LLM; begin with deterministic routing when that meets the requirement.</li>
+</ul>
+<hr />
+<h2 id="class-28-langgraph-workflows-agents-memory-and-subgraphs">Class 28: LangGraph Workflows - Agents, Memory and Subgraphs<a class="headerlink" href="#class-28-langgraph-workflows-agents-memory-and-subgraphs" title="Permanent link">&para;</a></h2>
+<p><a href="Class_28_LangGraph_Workflows_Notes.html">Full class notes</a></p>
+<ul>
+<li>LCEL is convenient for prompt → model → parser pipelines; <code>.batch()</code> reuses the same chain across inputs.</li>
+<li><code>@traceable</code> groups child calls for inspection; traces are diagnostic evidence, not output validation.</li>
+<li>A tool’s description and system prompt guide selection but do not enforce authorization.</li>
+<li><code>InMemorySaver</code> is process-local; persistent checkpointers are needed for state that must survive restarts.</li>
+<li><code>thread_id</code> identifies a conversation checkpoint; authorization must be implemented separately.</li>
+<li>Summarization reduces context size but can lose details; preserve critical facts explicitly.</li>
+<li>Multi-agent review loops need a stopping condition and bounded iterations.</li>
+<li>Subgraphs make reusable workflow boundaries; synthetic examples do not authorize real-world actions.</li>
+<li>The live class covered examples 1–7; the notebook’s evaluation example was deferred.</li>
+</ul>
+<hr />
+<h2 id="class-29-general-discussion-and-course-roadmap">Class 29: General Discussion and Course Roadmap<a class="headerlink" href="#class-29-general-discussion-and-course-roadmap" title="Permanent link">&para;</a></h2>
+<p><a href="Class_29_General_Discussion_Notes.html">Full class notes</a></p>
+<ul>
+<li>The next announced class begins LlamaIndex; the instructor expected several sessions for that module.</li>
+<li>Treat the remaining curriculum sequence as tentative. Text-to-SQL, multimodal RAG, retrieval improvements, fine-tuning, and deployment were planned for later.</li>
+<li>Select vector stores and embedding dimensions by workload requirements and measured trade-offs.</li>
+<li>Keep retrieval architecture, model architecture, attention kernels, and tool/API interfaces conceptually distinct.</li>
+<li>This recording is a discussion record, not a technical implementation lesson. It contains no supplied code artifact.</li>
+</ul>
+<hr />
+<h2 id="class-30-llamaindex-foundations-chunking-and-retrieval">Class 30: LlamaIndex Foundations, Chunking and Retrieval<a class="headerlink" href="#class-30-llamaindex-foundations-chunking-and-retrieval" title="Permanent link">&para;</a></h2>
+<p><a href="Class_30_LlamaIndex_Foundations_Notes.html">Full class notes</a></p>
+<ul>
+<li>Start with a simple sentence splitter and inspect real nodes before adopting semantic splitting.</li>
+<li>Treat chunk size, overlap, top-k, embedding model, and response synthesis as jointly tunable parameters.</li>
+<li>Inspect retrieved source nodes before trying to fix a generated answer.</li>
+<li>Keep provenance and original content accessible in a backend-appropriate schema.</li>
+<li>Do not assume node relationships cause automatic context expansion.</li>
+<li>Separate prepared notebook examples from what the live class actually executed.</li>
+<li>Keep API keys in environment configuration and out of notebooks, transcripts, and published notes.</li>
+</ul>
+<hr />
+<h2 id="class-31-llamaindex-hybrid-retrieval-and-fusion">Class 31: LlamaIndex Hybrid Retrieval and Fusion<a class="headerlink" href="#class-31-llamaindex-hybrid-retrieval-and-fusion" title="Permanent link">&para;</a></h2>
+<p><a href="Class_31_LlamaIndex_Hybrid_Retrieval_and_Fusion_Notes.html">Full class notes</a></p>
+<ul>
+<li>RRF is rank-based; RSF uses normalized scores. Do not use the terms interchangeably.</li>
+<li>The manually weighted score example was a toy demonstration, not the formal RSF implementation.</li>
+<li>Join dense and sparse candidates using document identity, never list position.</li>
+<li>Keep embedding dimensions/models compatible within an index and treat ACLs as an application/deployment design requirement.</li>
+<li>Tune fusion and retriever weights against representative queries; the instructor’s dense-heavy weighting was a heuristic.</li>
+</ul>
+<hr />
+<h2 id="class-32-llamaindex-reranking-and-rag-evaluation">Class 32: LlamaIndex Reranking and RAG Evaluation<a class="headerlink" href="#class-32-llamaindex-reranking-and-rag-evaluation" title="Permanent link">&para;</a></h2>
+<p><a href="Class_32_LlamaIndex_Reranking_and_RAG_Evaluation_Notes.html">Full class notes</a></p>
+<ul>
+<li>Retrieval finds a candidate set; reranking reorders only candidates it receives.</li>
+<li>A reranker score is a ranking signal, not automatically a calibrated probability.</li>
+<li>Parsing and chunking quality constrain downstream retrieval and reranking quality.</li>
+<li>Faithfulness, response relevancy, context precision/recall, entity recall, and noise sensitivity measure different behaviors.</li>
+<li>LLM-as-judge scores are evaluator-dependent; pin versions, calibrate, and inspect examples.</li>
+<li>Reranking trades extra cost/latency for potentially better ordering. Measure the tradeoff on representative data.</li>
+</ul>
+<hr />
               
             </div>
           </div><footer>
     <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
-        <a href="Class_26_LangChain_RAG_HR_Assistant_Notes.html" class="btn btn-neutral float-left" title="26 · LangChain HR assistant"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="Class_32_LlamaIndex_Reranking_and_RAG_Evaluation_Notes.html" class="btn btn-neutral float-left" title="32 · Reranking and RAG evaluation"><span class="icon icon-circle-arrow-left"></span> Previous</a>
         <a href="downloads.html" class="btn btn-neutral float-right" title="Downloads">Next <span class="icon icon-circle-arrow-right"></span></a>
     </div>
 
@@ -842,7 +935,7 @@
         </span>
     
     
-      <span><a href="Class_26_LangChain_RAG_HR_Assistant_Notes.html" style="color: #fcfcfc">&laquo; Previous</a></span>
+      <span><a href="Class_32_LlamaIndex_Reranking_and_RAG_Evaluation_Notes.html" style="color: #fcfcfc">&laquo; Previous</a></span>
     
     
       <span><a href="downloads.html" style="color: #fcfcfc">Next &raquo;</a></span>

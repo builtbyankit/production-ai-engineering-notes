@@ -1,9 +1,9 @@
 # Production AI / LLM Engineering — Course Notes
 
 **Provider:** Krish Naik Academy
-**Released classes documented:** 26 · 19 July 2026–25 October 2026
-**Recording lengths:** approximately 93 hours 57 minutes
-**Collection:** 1110 live Q&A entries · 103 diagrams
+**Released classes documented:** 32 · 19 July 2026–22 November 2026
+**Recording lengths:** approximately 111 hours 4 minutes
+**Collection:** 1174 live Q&A entries · 107 diagrams
 
 [Course dashboard](https://learn.krishnaikacademy.com/web/courses/details/6a16f8935e281281cd6b1128) · [Instructor resource hub](https://krishnaikacademy.notion.site/Production-AI-Engineering-3a8eba9593d080d7b876e8ced7d541f1)
 
@@ -39,6 +39,12 @@ This collection covers the available recordings documented through the latest se
 - [Class 24: LLM Scaling Laws - Model Size, Data and Compute](#class-24)
 - [Class 25: AI Application Engineering and RAG Foundations](#class-25)
 - [Class 26: Building a LangChain RAG HR Assistant](#class-26)
+- [Class 27: LangGraph Foundations - State, Nodes, Edges and Memory](#class-27)
+- [Class 28: LangGraph Workflows - Agents, Memory and Subgraphs](#class-28)
+- [Class 29: General Discussion and Course Roadmap](#class-29)
+- [Class 30: LlamaIndex Foundations, Chunking and Retrieval](#class-30)
+- [Class 31: LlamaIndex Hybrid Retrieval and Fusion](#class-31)
+- [Class 32: LlamaIndex Reranking and RAG Evaluation](#class-32)
 
 ---
 
@@ -15909,6 +15915,1075 @@ The primary source is the [complete 25 October Class 26 recording and transcript
 The matching course-linked materials are the [repository README](https://github.com/d-hackmt/adv-batch-langchain/blob/main/README.md), the complete [rag.ipynb](https://github.com/d-hackmt/adv-batch-langchain/blob/main/rag.ipynb), [requirements.txt](https://github.com/d-hackmt/adv-batch-langchain/blob/main/requirements.txt), [demo handbook](https://github.com/d-hackmt/adv-batch-langchain/blob/main/data/hr_policy.txt), all five pages of [Scribble notes.pdf](https://github.com/d-hackmt/adv-batch-langchain/blob/main/NOTES/Scribble%20notes.pdf), and the [revision diagram](https://github.com/d-hackmt/adv-batch-langchain/blob/main/NOTES/adv%20notes%20revision.png). Repository source was read in full for the supplied notebook; the live sequence and saved outputs are distinguished where they differ. Official documentation is linked beside the claims it clarifies.
 
 *Notes compiled from the full Class 26 transcript, matching notebook, demo data and handwritten diagrams - “Building a LangChain RAG HR Assistant,” Production AI / LLM Engineering, Krish Naik Academy.*
+
+[Back to course index](Course_Notes_Index.md)
+
+---
+
+<a id="class-27"></a>
+
+# Class 27: LangGraph Foundations — State, Nodes, Edges and Memory
+### Production AI / LLM Engineering | Krish Naik Academy
+
+**Mentor:** Divesh Jadhwani<br>
+**Duration:** 2hr 50min 34s | **Session:** Class 27 - 31 October 2026
+**Recording:** [Course recording](https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6ae6a9575d17666209692073)
+
+---
+
+## Quick Updates
+
+The class shared a LangGraph slide deck and the `d-hackmt/langgraph-life` repository. The repository’s `01-langgraph-basics/1-simplegraph.ipynb` and `2-chatbot.ipynb` align with the graph and chatbot demonstrations. The related `04-workflows/3-Routing.ipynb` is a useful reference for the proposed LLM-routing exercise, but is not evidence that the live exercise was completed in this session.
+
+## From chains to graphs
+
+The class positioned LangChain expression language (LCEL) as a natural fit for a mostly linear sequence and LangGraph as a way to make branching, loops, and multi-step coordination explicit. A graph is made from shared **state**, **nodes** that do work and return updates, and **edges** that decide what runs next. A node can be an ordinary Python function; it does not have to be an LLM agent.
+
+Divesh sketched teams such as researcher, report writer, reviewer, and mailer to motivate routing and agent coordination. These were architectural examples, not a fully implemented team in this session. LlamaIndex was discussed as useful for data-centric ingestion and retrieval, but tool choice depends on the application rather than a strict framework boundary.
+
+## StateGraph, state updates and conditional routing
+
+The first runnable pattern used a `TypedDict` schema with a single `graph_info` string. Three plain functions updated that value; a conditional function randomly selected cricket or badminton. The graph then ended. This separated graph mechanics from model behavior: the sport nodes were functions, not agents.
+
+```python
+from typing_extensions import TypedDict
+
+class State(TypedDict):
+    graph_info: str
+
+def start_play(state: State):
+    return {"graph_info": state["graph_info"] + " I am planning to play"}
+
+def cricket(state: State):
+    return {"graph_info": state["graph_info"] + " Cricket"}
+
+def badminton(state: State):
+    return {"graph_info": state["graph_info"] + " Badminton"}
+```
+
+```python
+import random
+from typing import Literal
+
+def random_play(state: State) -> Literal["cricket", "badminton"]:
+    if random.random() > 0.5:
+        return "cricket"
+    return "badminton"
+```
+
+The notebook connects `START → start_play`, routes from `start_play` using `random_play`, and connects both sport nodes to `END`; it compiles the builder before invoking it. LangGraph’s current Graph API documentation describes the same state/node/edge model, partial node updates, and compile-before-invoke/stream workflow ([Graph API](https://docs.langchain.com/oss/python/langgraph/graph-api)). `TypedDict` supplies a static dictionary shape; Python’s typing documentation says the schema is not runtime validation ([Python typing docs](https://docs.python.org/3/library/typing.html#typing.TypedDict)).
+
+A state change is not automatic just because a key is declared. A node must return an update. By default, a key’s new value replaces its prior value; reducers define how to combine updates. This distinction is especially important for lists such as message history.
+
+```mermaid
+flowchart LR
+    S([START]) --> P[start_play]
+    P -->|random route| C[cricket]
+    P -->|random route| B[badminton]
+    C --> E([END])
+    B --> E
+```
+
+## A minimal chatbot and message state
+
+The second notebook defines a message list with `Annotated[list, add_messages]`, then has a `SuperBot` node call a `ChatOpenAI` model (`gpt-4.1-mini`, temperature 0). The graph is a single-node path from `START` to `END`, invoked with a user message. It also demonstrates `graph_builder.stream(...)` to observe updates as execution proceeds.
+
+```python
+from typing import Annotated
+from typing_extensions import TypedDict
+from langgraph.graph.message import add_messages
+
+class State(TypedDict):
+    messages: Annotated[list, add_messages]
+
+def superbot(state: State):
+    return {"messages": [llm.invoke(state["messages"])]}
+```
+
+The `add_messages` reducer appends new messages and handles message IDs for updates; it is what gives this state key message-history behavior. `Annotated` alone does not capture or append messages. The live class also previewed checkpoint-backed continuity, but the simple chatbot notebook itself does not configure a checkpointer.
+
+## Streaming, checkpoints and conversational continuity
+
+The session introduced `MemorySaver`/in-memory checkpointing and a `thread_id` as the mechanism for resuming state across calls. A checkpointer stores graph state snapshots associated with a thread; it is different from the state schema itself. The official persistence guide distinguishes thread-scoped checkpoints from long-term cross-thread stores and states that an in-memory saver loses data when the process restarts ([Persistence](https://docs.langchain.com/oss/python/langgraph/persistence)). Treat `thread_id` as a checkpoint namespace, not as user authentication or authorization.
+
+The live API-key/model setup ran into configuration errors near the end. The class showed the intended pattern and prior output, but the current session did not resolve the key/model issue fully; do not treat the final live run as a clean verification. Never place secret key values in notes or notebooks.
+
+## LLM routing: proposed next step
+
+Divesh proposed replacing the random sport selector with a model-based classifier that returns one of the allowed routes. The goal is a controlled branch: ask the model to choose from known labels, then let graph control flow dispatch to the matching node. The instructor showed a generated sketch but did not successfully execute it during the class. The repository’s later `04-workflows/3-Routing.ipynb` uses Pydantic `Literal` output and conditional edges for a separate poem/story/joke router; it is related study material, not the exact cricket/badminton live exercise.
+
+## Observability and development tools
+
+The class compared LangSmith traces, which expose model and tool-call details, with graph visualization in Studio. These tools overlap in what they can show, and product capabilities change; the practical lesson was to inspect both a run’s operations and its control flow when debugging. The class also emphasized checking the shared deck and notebooks for graph patterns.
+
+## What's Next
+
+The next session was planned to continue LangGraph with streaming, memory, and practical workflow/agent examples. Human approval, retrieval-augmented generation, and multimodal topics were mentioned as later course material.
+
+## Live Q&A Highlights
+
+| Question | Answer |
+|---|---|
+| When should I use LangChain, LangGraph, or LlamaIndex? | As a rough guide: LCEL for a mostly linear chain, LangGraph for explicit branching/loops/orchestration, and LlamaIndex for data ingestion/retrieval-heavy work. It is a heuristic, not a hard boundary. |
+| Are the cricket and badminton nodes agents? | No. They are ordinary Python functions used to demonstrate graph nodes and routing. |
+| Does state update itself after a node runs? | No. Nodes return updates; reducers determine whether each value is replaced or combined. |
+| Is graph state the same as long-term memory? | No. State is the data carried through a graph run. A checkpointer can persist snapshots across calls; a separate store can hold cross-thread data. |
+| Can agent teams be built as tools or subagents? | Both patterns are possible. Choose based on capability boundaries and context needs; the class did not establish one universal rule. |
+| What happens to chat context as the conversation grows? | A simple message list grows unless the application manages it. Trimming or summarizing can control context, with a tradeoff in retained detail. |
+| What does `thread_id` do? | It identifies which checkpointed conversation/run state to continue. It is not an access-control mechanism. |
+| How does a failed tool call recover? | The discussion suggested surfacing errors and retrying with structured inputs, but did not build a complete recovery policy. Retries should be bounded and error-aware. |
+| Is LangGraph equivalent to AWS Bedrock AgentCore? | The discussion treated them as different types of offerings; LangGraph is a graph-orchestration framework, while AgentCore is an AWS managed platform. The class did not provide a feature-by-feature comparison. |
+| Can DSPy or loop engineering be combined with LangGraph? | Yes, they can be composed; the class did not demonstrate a specific integration. |
+| What voice-agent model/hosting option should I choose? | No definitive recommendation was given. Local models and hosted GPU providers were mentioned as options, with no measured cost comparison. |
+| Does a ChatGPT subscription pay for API calls through Spring AI? | No; API usage is billed separately from a chat subscription. The specific Spring AI setup was not resolved in class. |
+| Where can I find the agent design patterns? | The instructor pointed students to the shared slide deck, repository, and documentation. |
+| Does the course include production RAG, such as reranking and semantic chunking? | Yes. Divesh said a later production RAG module would cover retrieval improvements and document grading; it was not part of this LangGraph class. |
+| Can I use the LangChain/LangGraph documentation assistant? | Yes. Divesh confirmed the documentation has an interactive AI chat feature. |
+| Will the course cover ADK or AG-UI? | Divesh was unsure whether AG-UI was in the syllabus and suggested requesting it; it was not taught in this session. |
+| Can you replay the streaming section? | The instructor said he would begin the following class with streaming again. |
+| Does a chat subscription cover API usage in Spring AI? | No. API usage needs separate API billing. The quoted $5 estimate was informal and may change; the exact Spring AI/Grok integration was not verified in class. |
+
+## Key Pointers to Remember
+
+- A graph is explicit state plus node functions plus fixed or conditional edges.
+- Nodes return partial updates; they do not mutate every state key automatically.
+- Use reducers such as `add_messages` when updates should accumulate or merge.
+- `TypedDict` documents the expected dictionary shape but does not validate values at runtime.
+- A compiled graph can be invoked or streamed; adding a checkpointer enables thread-scoped persistence.
+- An in-memory checkpointer is a learning/demo choice, not durable storage.
+- A route node need not be an LLM; begin with deterministic routing when that meets the requirement.
+
+## Action Items After Class 27
+
+- [ ] Read `01-langgraph-basics/1-simplegraph.ipynb` and trace each state update and conditional edge.
+- [ ] Run `2-chatbot.ipynb` with a valid local environment configuration; keep secrets out of source control.
+- [ ] Extend the sport router to use a constrained LLM route and test invalid/ambiguous outputs.
+- [ ] Review `04-workflows/3-Routing.ipynb` as a related structured-output example.
+
+---
+
+*Notes compiled from the full Class 27 transcript and the matching LangGraph notebooks and course materials — “LangGraph Foundations,” Production AI Engineering, Krish Naik Academy.*
+
+[Back to course index](Course_Notes_Index.md)
+
+---
+
+<a id="class-28"></a>
+
+# Class 28: LangGraph in Practice — Workflows, Agents, Memory and Subgraphs
+### Production AI / LLM Engineering | Krish Naik Academy
+
+**Mentor:** Divesh Jadhwani<br>
+**Duration:** 2hr 59min 44s | **Session:** Class 28 - 1 November 2026
+**Recording:** [Course recording](https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6ae7ffdf8b0d64559412b8d5)
+
+---
+
+## Quick Updates
+
+This session used the instructor’s `d-hackmt/langgraph-life` repository, especially `08-end to end/everything_langchain_langgraph.ipynb` and its mock files under `08-end to end/data/`. The notebook contains eight examples; the transcript demonstrated examples 1–7. Dataset/evaluation work in example 8 was not reached. All company and ticket data in the examples are synthetic.
+
+## LangChain, LangGraph and LangSmith recap
+
+Divesh framed the tools as complementary: LCEL composes linear prompt/model/parser steps, LangGraph models explicit stateful workflow control, and LangSmith captures traces for inspection. A trace can show nested calls and latency; do not infer that tracing alone validates answer quality or makes an application safe.
+
+## Example 1–2: Tracing and earnings summaries with LCEL
+
+The notebook configures LangSmith tracing through environment variables and wraps each example in `@traceable` so internal model/agent calls appear beneath a parent run. Never commit actual API keys; the notebook uses placeholders and checks whether required configuration exists.
+
+The earnings example loads mock quarterly reports, builds a prompt requiring two concise bullets, invokes `gpt-4.1-mini`, and parses text. `prompt | model | parser` composes the pipeline; `.batch()` applies the same chain to several reports. Tracing makes execution inspectable, while the prompt/output still need application-level validation.
+
+```python
+chain = prompt | model | parser
+
+result = chain.invoke({"report": report_text})
+results = chain.batch([{"report": report} for report in reports])
+```
+
+## Example 3: Expense policy assistant
+
+A `create_agent` call uses a system prompt and no tools to answer questions against a supplied expense policy. The demo asks about a taxi ride, a parking ticket, and meal costs. This is a prompt-grounded example, not a secure approval system: a real policy workflow would need authoritative policy retrieval, validation, identity/role checks, and a human approval path for consequential decisions.
+
+## Example 4: Technical-support triage with tools and memory
+
+The support agent has two tools: a keyword-based local knowledge-base lookup and Exa public-web search. Tool docstrings describe their intended use; the system prompt tells the agent to check internal material first and use public search for standards or third-party documentation. The transcript shows the agent answering multiple turns under a shared thread ID.
+
+```python
+from langgraph.checkpoint.memory import InMemorySaver
+
+support_memory = InMemorySaver()  # keeps messages in RAM; use a database saver in production
+
+support_agent = create_agent(
+    name="support_agent",
+    model=MODEL_NAME,
+    tools=[lookup_knowledge_base, search_web],
+    checkpointer=support_memory,
+    system_prompt=(
+        "You are an expert technical support assistant for Northwind Cloud. "
+        "Check the internal knowledge base first. Use web search only for public standards or third-party docs. "
+        "Keep answers short and practical."
+    ),
+)
+```
+
+An in-memory checkpointer is reset when its process ends. The `thread_id` selects thread-scoped checkpoint state, but it does not authorize a user to access that thread. Durable applications need persistent storage and their own authentication/access-control checks ([LangGraph persistence](https://docs.langchain.com/oss/python/langgraph/persistence)). The keyword lookup is intentionally simple and should not be mistaken for semantic retrieval.
+
+## Example 5: Summarization middleware for long conversations
+
+The example passes a long mock support conversation through an agent using `SummarizationMiddleware`. The notebook’s actual settings trigger summarization at roughly 1,000 tokens and preserve the last six messages verbatim:
+
+```python
+SummarizationMiddleware(
+    model=MODEL_NAME,
+    trigger=("tokens", 1000),
+    keep=("messages", 6),
+)
+```
+
+This is a configured threshold for this demonstration, not a universal model limit. Middleware manages the context sent through the agent; the summary can omit details, so critical identifiers or instructions may need structured storage and verification. The current official middleware reference describes summarization as reducing conversation history near token limits ([Summarization middleware](https://docs.langchain.com/oss/python/langchain/middleware/built-in#summarization)).
+
+## Example 6: Researcher, writer and reviewer graph
+
+A multi-agent workflow carries a topic, research notes, draft, reviewer feedback, and revision count through a `StateGraph`. The researcher uses Exa search, the writer creates a short release-note draft, and the reviewer returns a structured approval/feedback result. A conditional edge either ends the run or sends the work back to the writer. The agents are represented as graph nodes; the loop makes review explicit and observable.
+
+```mermaid
+flowchart LR
+    S([START]) --> R[Researcher: gather sources]
+    R --> W[Writer: draft release note]
+    W --> V[Reviewer: approve or give feedback]
+    V -->|approved| E([END])
+    V -->|needs revision| W
+```
+
+The class demo used a release-note topic and a short draft constraint (under 200 words). The loop is not proof of correctness: production use needs source citations, bounded retries, stopping criteria, and checks for unsupported claims. A separate YouTube-to-blog story was an illustrative product concept, not the implemented pipeline in this notebook.
+
+## Example 7: Ticket routing and subgraphs
+
+The ticket example classifies synthetic customer-support issues into how-to, technical, or billing categories, creates a draft response, and routes billing work through a dedicated subgraph. The parent workflow handles classification/priority and invokes the billing graph as a node; the notebook also illustrates two ways to stream nested subgraph activity. LangSmith traces expose the nested run structure.
+
+A live notebook-order issue caused a tool lookup error; rerunning the relevant cell after restoring the kernel state resolved the immediate demo. This is a reminder that notebook outputs depend on execution order and runtime state. The sample’s “refund” decision is generated demo logic; it is not a real authorization or payment action. Evaluation datasets and quality scoring appear in the repository notebook but were not covered in the transcript.
+
+## What's Next
+
+The instructor indicated that LangGraph would continue with more workflow patterns, then move toward human-in-the-loop flows, RAG, and multimodal use cases. Quality evaluation was present in the supplied end-to-end notebook but deferred from this live session.
+
+## Live Q&A Highlights
+
+| Question | Answer |
+|---|---|
+| Can a LangGraph system also use RAG? | Yes. Retrieval can be a tool or graph node; the class did not build a RAG variant here. |
+| Where should retry logic live? | The response mentioned an LLM gateway, but retry policy can also live in middleware, a client, or explicit graph control. Match retry behavior to the failure type and bound attempts. |
+| Why does the release-note team not use memory? | It handles a one-off topic in one workflow run; state carries the needed intermediate results. A checkpointer is useful when a conversation must resume across turns or interruptions. |
+| Can a local model be traced with LangSmith? | The instructor distinguished LangSmith from Langfuse and noted that traces can be sent to a hosted service even when inference is local. Consider what prompts and outputs leave the machine; the exchange did not establish a self-hosted LangSmith setup. |
+| How do I expose an agent over REST? | A REST service can wrap the agent, for example behind a FastAPI application. The class did not implement the endpoint or discuss auth/rate limits. |
+| Is there a separate researcher tool? | In this demo, research is a graph role that calls the Exa search tool; “researcher” is not itself a built-in tool. |
+| How are skills different from agents? | The question was deferred; no concrete distinction was taught in this session. |
+| How could AI reduce organizational issues by 40%? | The prompt lacked enough context to design or measure a solution. The suggestion was to analyze incident data first and define the target and evaluation method. |
+| What is one practical internal support design for reducing repeat issues? | A student described routing employees to an internal-doc RAG assistant, directing unresolved cases to tickets, and holding regular office hours. It was an experience shared in Q&A, not a measured result from the class. |
+| What is the role of LLMs in humanoid robotics? | The answer emphasized computer vision/perception and real-time multimodal inputs; an LLM may support voice interaction but is not a substitute for control/perception systems. |
+| Can one-off multi-agent work skip persistence? | Yes, if all needed information is in the active graph state and no resume or cross-turn continuity is required. Persistence is a design choice, not a mandatory property of every agent. |
+
+## Key Pointers to Remember
+
+- LCEL is convenient for prompt → model → parser pipelines; `.batch()` reuses the same chain across inputs.
+- `@traceable` groups child calls for inspection; traces are diagnostic evidence, not output validation.
+- A tool’s description and system prompt guide selection but do not enforce authorization.
+- `InMemorySaver` is process-local; persistent checkpointers are needed for state that must survive restarts.
+- `thread_id` identifies a conversation checkpoint; authorization must be implemented separately.
+- Summarization reduces context size but can lose details; preserve critical facts explicitly.
+- Multi-agent review loops need a stopping condition and bounded iterations.
+- Subgraphs make reusable workflow boundaries; synthetic examples do not authorize real-world actions.
+- The live class covered examples 1–7; the notebook’s evaluation example was deferred.
+
+## Action Items After Class 28
+
+- [ ] Run the earnings chain and compare `.invoke()` with `.batch()`.
+- [ ] Inspect the mock expense policy and identify what a production approval workflow would still require.
+- [ ] Run the support-agent example with two turns under the same configured thread ID; then restart the process and observe the in-memory limitation.
+- [ ] Inspect the summarization output and verify that key support facts survive compression.
+- [ ] Add a maximum revision count and source-grounding checks to the reviewer loop.
+- [ ] Review both subgraph integration patterns and the nested streaming example.
+- [ ] Treat example 8 (LangSmith dataset/evaluation) as follow-up material, not class coverage.
+
+---
+
+*Notes compiled from the full Class 28 transcript and the matching `everything_langchain_langgraph.ipynb` notebook and data files — “LangGraph in Practice,” Production AI Engineering, Krish Naik Academy.*
+
+[Back to course index](Course_Notes_Index.md)
+
+---
+
+<a id="class-29"></a>
+
+# Class 29: General Discussion and Course Roadmap
+
+**Date:** 14 November 2026<br>
+**Recording:** [Watch General Discussion](https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6af8a335092a3ac3861eb4d2)<br>
+**Instructor:** Krish Naik<br>
+**Duration:** 53 min 58 sec
+## Session summary
+
+This was a planning and open-discussion session rather than a technical lecture. Krish Naik said at the start that there was no new topic being taught. The class reviewed which foundations had been covered, answered questions about upcoming subjects, and clarified course logistics. Treat the roadmap and tool preferences below as what the instructor said on this date, not as a guaranteed schedule or universal recommendations.
+
+The next class was announced as the start of LlamaIndex. The instructor estimated that the LlamaIndex module could take five or six sections. Other topics mentioned for later included remaining LangChain material, text-to-SQL, multimodal RAG, hybrid search and reranking, deep agents, middleware, scaling laws, fine-tuning, model distillation, and smaller language models. These items were discussed as plans or possibilities; no firm dates were committed to in this session.
+
+## Quick Updates
+
+- This was a general discussion, not a new technical lecture.
+- LangChain foundations, LangSmith, RAG, and core LangGraph concepts were considered covered.
+- LlamaIndex was announced for the next class, with an estimate of five or six sections.
+- Text-to-SQL, multimodal retrieval, hybrid search, reranking, fine-tuning, and deployment remained future topics.
+- The course listing exposed a transcript only; no matching PDF, notebook, or code was available.
+
+## What's Next
+
+LlamaIndex was announced for the next class. Later subjects included remaining LangChain and retrieval topics, multimodal work, fine-tuning, distillation, scaling laws, and deployment. Dates and final ordering were not fixed in this discussion.
+
+## Course progress and roadmap
+
+The instructor considered the course’s introductory LangChain material, LangSmith, RAG, and core LangGraph concepts covered. He named foundations such as graph state, nodes, and edges. The class discussed whether every student had already reached hybrid search and reranking; those were still viewed as follow-on material rather than something completed by everyone.
+
+The announced sequence was to begin LlamaIndex the following day, then return to remaining LangChain topics and broader retrieval subjects. Text-to-SQL and multimodal work were deferred. The instructor said multimodal retrieval would need to handle OCR and document layout, modality-specific embeddings or retrieval, reranking, and metadata that identifies the content type. He anticipated GPU resources for some of that work, but this session did not demonstrate a multimodal pipeline.
+
+Later modules were described as including fine-tuning and deployment-related material. The instructor connected one project idea with fine-tuning and another with distillation or small language models. Scaling laws, including Kaplan- and Chinchilla-style discussions, were also mentioned. The class did not teach these methods or settle the project specifications.
+
+## Framework and tooling perspective
+
+The instructor said he personally prefers LlamaIndex for some advanced data ingestion, parsing, query-engine, and response-synthesis workflows. He also emphasized that many concepts overlap with LangChain and that syntax and ecosystem conventions account for much of the practical difference. He did not offer a controlled feature-by-feature comparison or claim that one framework is always superior.
+
+He expressed a personal preference for PydanticAI over LangGraph for some agent tasks, describing it as requiring fewer lines in his experience. This was an opinion, not a benchmark. He also mentioned Langfuse as an option for teams wanting a self-hosted alternative to a hosted observability service. The decision should depend on hosting, integrations, team familiarity, and operational needs.
+
+For a straightforward LLM-as-judge call, the instructor said a separate orchestration framework is not required: a provider SDK call and ordinary application logic can be enough. More complex evaluation pipelines may still benefit from a framework, batching, and experiment tracking.
+
+## Practical engineering notes from the discussion
+
+### Selecting a vector database
+
+In response to a question about enterprise vector-database selection, the instructor recommended first deciding whether the deployment should be managed or self-hosted. Then compare the requirements that matter to the workload: existing database stack, scale, filtering, sparse and dense vectors, hybrid search, geospatial data, operations, and cost. He named Milvus/Zilliz and Qdrant as personal favorites and mentioned pgvector when an organization already relies on PostgreSQL. These were his preferences based on experience, not a comparative benchmark or procurement recommendation.
+
+### Choosing embedding dimensions
+
+The discussion distinguished model choice from vector dimensionality. A model’s output dimension affects vector storage and similarity-search work; the quality and behavior of a given dimension depend on the model and any supported dimensionality-reduction method. The instructor favored models with Matryoshka Representation Learning (MRL) support because they can expose shorter vectors for a storage/quality trade-off. He suggested testing a few dimensions against representative queries and the actual corpus rather than selecting a dimension by convention.
+
+An embedding dimension is the number of values in each vector. It is not the number of tokens in a text chunk. A chunk is embedded into one vector of the model’s configured output dimension. For token-billed embedding APIs, the amount of input text still affects usage cost, so chunking and embedding cost are related through the number of input tokens and number of chunks, even though they are different parameters. OpenAI documents configurable output dimensions for its third-generation embedding models and token-based input billing: [Embeddings guide](https://platform.openai.com/docs/guides/embeddings).
+
+### Attention, KV cache, and FlashAttention
+
+Sivasai asked about multi-head latent attention (MLA), rotary positional embeddings (RoPE), and how such ideas fit together in an implementation. The instructor said the course would cover selected fundamentals rather than reproducing a full production model implementation. The complete combination depends on the architecture and model code; this discussion did not provide a working implementation.
+
+The instructor separated FlashAttention from attention architecture choices such as grouped-query attention (GQA) or MLA. FlashAttention is an IO-aware exact-attention algorithm/kernel that reduces data movement between GPU memory levels; GQA and MLA describe attention/KV representation choices. They address related performance constraints but are not interchangeable features. The instructor noted that modern PyTorch scaled-dot-product attention can select optimized backends where supported, while installing specialized CUDA kernels can introduce device, version, and compatibility requirements. See the primary [FlashAttention paper](https://arxiv.org/abs/2205.14135) and [PyTorch scaled-dot-product attention documentation](https://pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html).
+
+### Metadata, filtering, and duplicate detection
+
+The discussion treated metadata as useful for narrowing candidate documents and recording provenance. If many records share a value, combine filters or use structured/nested filters where the vector store supports them; a metadata field is not guaranteed to uniquely identify a document. Metadata filtering is a retrieval constraint, not a substitute for a content-based relevance signal.
+
+For duplicate detection, the instructor suggested computing a stable fingerprint such as SHA-256 and storing it in a durable registry or database such as PostgreSQL or Redis. A file hash catches byte-identical files; if semantically identical documents can have different formatting, a normalized-content or chunk-level strategy may also be needed. The class did not build or test this approach.
+
+The instructor described a stored vector record as having distinct logical parts: the embedding vector, source text or content, and metadata. Keeping the original text available can help with tracing and display, but the exact payload design depends on the vector database and application. Not every backend has the same field layout or automatically stores text.
+
+### MCP and application data
+
+In response to a question about integrating an “Open Knowledge Format” (OKF) with MCP, the instructor separated the data/retrieval layer from the tool/API layer. An MCP server can expose an application’s existing APIs as tools; MCP does not itself define a special OKF ingestion or retrieval integration. A team could build a server that wraps its own APIs, then add an MCP interface if there is a use case. The instructor said OKF had been tried on smaller material but had not been validated at very large scale, and it was not a committed syllabus topic.
+
+## Live Q&A Highlights
+
+| Question / topic | Key answer and follow-up |
+|---|---|
+| Aiswarya — vector DB and dimensions | Enterprise database choice; 384 vs. 1,536 embedding dimensions?<br>Decide hosted/self-managed, then compare stack, hybrid/sparse-dense retrieval, filtering, geospatial needs, scale, and operations. Milvus/Zilliz, Qdrant, and pgvector were personal suggestions. Benchmark supported dimensions for quality/storage/latency; no universal result. |
+| Sivasai Bhavanasi — MLA, RoPE, KV cache | How do attention methods fit together?<br>Course covers selected concepts, not a full model implementation. FlashAttention is an IO/kernel technique; GQA/MLA are architectural choices. SDPA may select optimized backends; specialized CUDA kernels have compatibility needs. No code was provided. |
+| Gaurav Garg — framework choice, voice agents | LangGraph vs. LlamaIndex? Are voice agents in scope?<br>No universal framework comparison; instructor shared personal preferences for LlamaIndex in some data/query work and PydanticAI for some agents. LiveKit-style voice agents were outside the syllabus. |
+| LLM-as-a-judge | Is a framework required?<br>A basic judge call can use provider SDK plus application code; frameworks are optional for complex orchestration/evaluation. |
+| Sampath Kumar — RAG memory | How should memory fit custom RAG?<br>Captions do not preserve a reliable answer; no implementation was demonstrated. Unresolved. |
+| Debajyoti Mukhopadhyay — GPU/CUDA | What if students lack GPUs?<br>Use cloud GPU instances as needed; no GPU purchase required. Apple Silicon support differs from CUDA; parity was not promised. |
+| Rahul Chouhan — inference/quantization | When are inference engines and formats covered?<br>Later, after fine-tuning; no serving stack was taught here. |
+| V23C3 — medical super-resolution | What method to use?<br>SRGAN/ESRGAN and diffusion were mentioned as context, not as validated medical advice. Instructor asked for project details. |
+| Anunay — OKF scale | Is OKF in syllabus and proven at scale?<br>Small-document use was mentioned; very large scale was not established and OKF was not a committed syllabus topic. |
+| Rajeswari — metadata/MCP | Does metadata improve chunking; how does OKF relate to MCP?<br>Metadata helps filtering/provenance, not chunk boundaries. MCP exposes APIs/tools; no built-in OKF integration identified. |
+| Gaurav Garg — duplicate data | Can metadata repeat; how to deduplicate?<br>Shared metadata is normal; combine filters. A content fingerprint in persistent storage (Postgres/Redis) was suggested, not implemented. |
+| Prana — vector storage | What is stored with a vector?<br>Vector, text, and metadata are logically distinct; payload schema depends on backend. Retain source text when useful for traceability. |
+| Sridhar K — class resources | Are handwritten notes available?<br>Instructor would check with operations. Only transcript was listed; no matching PDF/notebook was available. |
+
+### Detailed answers and follow-ups
+
+
+### How should a team choose a vector database?
+
+**Aiswarya** asked about choosing a vector database for an enterprise project. The instructor’s sequence was to decide hosted versus self-managed first, then compare required features and the existing stack. He cited support for hybrid and sparse/dense retrieval, filtering, geospatial data, and operational needs. His own preferences were Milvus/Zilliz and Qdrant, with pgvector worth considering when PostgreSQL is already central. No benchmark or universal ranking was provided.
+
+### What embedding dimension should we use?
+
+**Aiswarya** also asked about dimensions such as 384 versus 1,536. The instructor recommended considering MRL-capable models and benchmarking multiple output sizes against quality, storage, and performance needs. He spoke of dimensions around 768, 1,024, 1,536, or larger as possible choices, but the answer depends on the selected model and its supported dimensions. The session supplied no evaluation results.
+
+### How do MLA, RoPE, and KV-cache techniques fit together?
+
+**Sivasai Bhavanasi** asked about implementing MLA with RoPE and other attention pieces. The instructor said the course would cover the essential ideas but would not recreate a full model’s internal implementation. A small illustrative snippet might be shared separately; no complete code was delivered during this class. He also separated FlashAttention as a kernel/IO technique from GQA or MLA as architectural choices. He noted that PyTorch SDPA may select a suitable backend automatically, while specialized FlashAttention installation can require compatible CUDA and hardware.
+
+### Which framework should I use, and are voice agents included?
+
+**Gaurav Garg** asked about the industry choice between LangGraph and LlamaIndex. The instructor declined to make a definitive comparison, saying the concepts overlap while the ecosystems and syntax differ. He shared personal preferences for LlamaIndex for some data/query tasks and PydanticAI for some agent workflows. He said voice-agent systems such as LiveKit were outside the current syllabus; text-to-speech might be mentioned, but no voice-agent implementation was promised.
+
+### Do I need an orchestration framework for LLM-as-a-judge?
+
+The instructor answered that a simple evaluation call can be made directly with the model provider’s SDK and application code. A framework is optional for orchestration, batching, or experiment management rather than a prerequisite for the basic judge call.
+
+### What is the status of multimodal RAG?
+
+The instructor said multimodal work was planned for later, after the upcoming LlamaIndex material. He outlined OCR and layout parsing, modality-specific embeddings/retrieval, reranking, and metadata. He expected GPU-backed work to be relevant, but the session did not provide code or a delivery date.
+
+### How should memory be added to a custom RAG application?
+
+**Sampath Kumar** asked a question about memory in a custom RAG setup. The captioned exchange is garbled and does not preserve a concrete implementation answer. The class moved from the scheduled discussion to open questions, but no reliable design or code can be reconstructed from this transcript. This remains a follow-up question rather than an answer to infer.
+
+### How will students use GPUs and CUDA?
+
+**Debajyoti Mukhopadhyay** asked why GPU/CUDA material matters if learners do not own GPUs. The instructor clarified that the course could use cloud GPU instances and setup instructions rather than requiring students to buy a GPU. For Apple Silicon, local acceleration and available software backends differ from CUDA; the class did not establish that every example would work identically on every Mac.
+
+### When will inference engines, quantization, and deployment be covered?
+
+**Rahul Chouhan** asked about inference engines and quantization. The instructor placed deployment and model-format details later in the course, after the fine-tuning material. He did not enumerate or teach a particular serving stack in this session. Course-community access questions were administrative follow-ups.
+
+### Can the course recommend a path for medical-image super-resolution?
+
+**V23C3** asked about super-resolution for medical images. The instructor mentioned his past work with SRGAN/ESRGAN and said diffusion methods are another research direction, but he did not prescribe a validated medical workflow. He requested that the student send project details for a more useful follow-up. No clinical or technical recommendation was settled in the class.
+
+### Is OKF part of the syllabus, and does it scale?
+
+**Anunay** asked about Open Knowledge Format for RAG. The instructor said he had tested it on smaller documents but had not established its behavior at billions-of-record scale; he did not commit it to the syllabus. Scaling requires workload-specific experiments.
+
+### How does metadata relate to chunking, and can OKF be exposed through MCP?
+
+**Rajeswari** asked whether metadata improves chunking and about connecting OKF to MCP. The instructor clarified that metadata primarily helps filter/search and carry context; it does not automatically make chunk boundaries more accurate. MCP is an API/tool interface, so an application could expose its own OKF-related API through a custom server, but the session did not identify a built-in integration.
+
+### Can documents share metadata values? How do I deduplicate them?
+
+**Gaurav Garg** followed up that different documents may have identical metadata. The instructor agreed and suggested combining filters when necessary. For duplicate detection, he proposed content fingerprints (for example, a SHA-256 hash) stored in a separate durable system such as Postgres or Redis. This was a design suggestion, not a demonstrated implementation.
+
+### What does a vector record contain?
+
+**Prana** asked how metadata is stored. The instructor described vector, text/content, and metadata as separate logical parts of a record and suggested retaining source text in the stored payload when useful for inspection or retrieval. The precise schema is backend-dependent.
+
+### What about handwritten notes and other class resources?
+
+**Sridhar K** asked about handwritten notes/resources; the instructor said he would check with the operations team. The course listing for this class exposed the transcript only. No PDF, notebook, or code supplement was available to verify or include.
+## Key Pointers to Remember
+
+- The next announced class begins LlamaIndex; the instructor expected several sessions for that module.
+- Treat the remaining curriculum sequence as tentative. Text-to-SQL, multimodal RAG, retrieval improvements, fine-tuning, and deployment were planned for later.
+- Select vector stores and embedding dimensions by workload requirements and measured trade-offs.
+- Keep retrieval architecture, model architecture, attention kernels, and tool/API interfaces conceptually distinct.
+- This recording is a discussion record, not a technical implementation lesson. It contains no supplied code artifact.
+
+## Action Items After Class 29
+
+- Join the announced LlamaIndex session and follow the course sequence as published.
+- Compare vector-store features and embedding dimensions against a concrete workload before choosing.
+- Keep roadmap statements tentative until a class or resource is released.
+- Follow up with project details for unresolved RAG-memory or medical-imaging questions.
+
+## Source and scope notes
+
+- **Course recording identity:** “14 Nov - General Discussion” (2026-11-14), 53:58.
+- **Transcript:** course recording transcript; cleaned transcript: 9,093 words across 478 speaker turns.
+- **Course resources:** transcript only in the listing. No matching instructor PDF or notebook was supplied. The instructor mentioned possible follow-up snippets and operations-team materials but did not provide them in this recording.
+- **Technical references checked:** [FlashAttention paper](https://arxiv.org/abs/2205.14135), [PyTorch SDPA API](https://pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html), and [OpenAI embeddings guide](https://platform.openai.com/docs/guides/embeddings).
+- **Draft length target:** approximately 2,800–3,400 words; preserve the unresolved memory question as unresolved if shortening.
+
+[Back to course index](Course_Notes_Index.md)
+
+---
+
+<a id="class-30"></a>
+
+# Class 30: LlamaIndex Foundations, Chunking, and Retrieval
+
+**Date:** 15 November 2026<br>
+**Recording:** [Watch LlamaIndex](https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6afa1105af46f5f3df295f13)<br>
+**Instructor:** Krish Naik<br>
+**Duration:** 3 hr 17 min 10 sec
+## Session summary
+
+This session introduced LlamaIndex as a framework for preparing external data for LLM applications and retrieving relevant context at query time. The class moved through the document-to-node-to-index flow, global defaults, vector indexing, query engines, chunking, metadata, relationships, and ingestion pipelines. It used small sample documents and a PDF example. Persistent vector stores and more advanced retrieval were left for later sessions.
+
+The high-level pipeline is:
+
+```text
+Source data → Documents → Nodes (chunks + metadata) → Index/retriever
+                                                Query → retrieved nodes
+                                                retrieved context → response synthesis
+```
+
+The stages are separable. Ingestion prepares and indexes content; a retriever selects candidate nodes for a query; a response synthesizer or query engine can then use an LLM to produce an answer. A direct retriever call does not itself require generation.
+
+## Quick Updates
+
+- LlamaIndex was introduced through the Document → Node → Index → Retrieval → Response flow.
+- The live class covered settings, basic vector indexing/querying, document loading, chunking, metadata, node relationships, and ingestion pipelines.
+- Retrieval and response synthesis are separable; direct retrieval does not generate an answer.
+- Persistence, hybrid retrieval, reranking, evaluation, and multimodal extraction were deferred or supplementary.
+
+## What's Next
+
+The instructor said persistent storage and more retrieval approaches would follow. Hybrid search, reranking, and later evaluation/multimodal material were on the roadmap. The supplementary evaluation notebook is an exercise outline, not completed class results; no chunk-size winner or measured score was established here.
+
+## LlamaIndex concepts
+
+### Documents, nodes, and indexes
+
+A `Document` is a source-level container with text and metadata. A `Node` is a smaller unit derived from a document, commonly a chunk used for embedding and retrieval. Nodes can retain source metadata and relationships. An index organizes nodes for a retrieval or query strategy.
+
+The class compared these ideas to familiar LangChain abstractions: a data loader corresponds broadly to a LlamaIndex reader, text chunks to nodes, and a retriever/query engine to retrieval and answer construction. The mapping is conceptual, not a one-to-one API equivalence.
+
+`VectorStoreIndex.from_documents(...)` can take documents through node parsing, embedding, and indexing using configured defaults. In the starter example, the default vector store is in-memory, which is useful for a demonstration but does not survive process termination unless persistence or an external vector database is configured.
+
+### Settings
+
+The class demonstrated the `Settings` object for default LLM, embedding model, node parser, and chunk settings. This centralizes defaults; individual components can still receive explicit settings. The starter notebook contains an example configuration:
+
+```python
+Settings.llm = OpenAI(model="gpt-5-nano", temperature=0.1)
+Settings.embed_model = OpenAIEmbedding(
+    model="text-embedding-3-small",
+    dimensions=1536,
+)
+Settings.chunk_size = 1024
+Settings.chunk_overlap = 200
+Settings.node_parser = SentenceSplitter(
+    chunk_size=Settings.chunk_size,
+    chunk_overlap=Settings.chunk_overlap,
+)
+```
+
+The notebook was refreshed after the live session. Its top-level prose contains later model/version commentary, while this code and the transcript identify the class-time model as `gpt-5-nano`. Avoid copying later notebook commentary as if it were said in class. API keys are read from environment variables; the notebook explicitly warns against printing keys. Never place credentials in notes.
+
+## Build a small index and query it
+
+The notebook creates three small `Document` objects with content and fields such as `source` and `category`, then builds a `VectorStoreIndex`. The query-engine pattern from the supplied notebook is:
+
+```python
+index = VectorStoreIndex.from_documents(documents, show_progress=True)
+
+query_engine = index.as_query_engine(
+    similarity_top_k=2,
+    response_mode="compact",
+)
+response = query_engine.query("What is LlamaIndex used for?")
+
+for source in response.source_nodes:
+    print(source.score, source.metadata, source.text[:200])
+```
+
+This gives an end-to-end baseline: create an index, retrieve a small number of relevant nodes, and synthesize a response. Inspecting `response.source_nodes` helps trace which content was returned. Similarity scores are ranking signals whose range and interpretation depend on the embedding model, distance metric, and vector-store implementation. Do not assume every score is a normalized probability or universally lies between zero and one.
+
+For retrieval without answer generation, use a retriever directly:
+
+```python
+retriever = index.as_retriever(similarity_top_k=3)
+nodes = retriever.retrieve("vector database algorithms")
+```
+
+This separation is useful for debugging: check whether the right evidence was retrieved before investigating the LLM’s answer synthesis.
+
+### Response synthesis modes
+
+The class explored `compact`, `tree_summarize`, `simple_summarize`, `refine`, and `accumulate` in examples. These are answer-synthesis strategies, not retrieval algorithms. They can trade context handling, call count, latency, and answer behavior differently. Their exact implementation and availability can vary by LlamaIndex release; confirm against the version in use. The notebook’s table is an introductory intuition, not a benchmark. In particular, “best” is query- and corpus-dependent.
+
+## Loading and chunking documents
+
+The documents-and-chunking notebook shows `SimpleDirectoryReader` reading PDFs from a directory with extension filtering, recursive traversal, and filename-based document IDs. The checked-out repository’s `data/research_papers/` and `data/sample_docs/` folders contain only `.gitkeep` placeholders, so a clean checkout has no supplied PDF inputs. The notebook includes a fallback to synthetic documents. A retained notebook output references the Docling technical report, indicating an earlier run with a PDF, but that PDF is not in the repository.
+
+The class compared three splitting approaches:
+
+1. **Sentence splitter:** aims to respect sentence boundaries while working toward a target token size and overlap. It is a useful initial baseline when preserving readable text boundaries matters.
+2. **Token splitter:** targets token counts more directly. This offers tighter size control but may cut across sentence or semantic boundaries.
+3. **Semantic splitter:** uses embeddings to find semantic changes between nearby sentences. It can produce variable-sized nodes and makes embedding calls. It is more expensive and should be evaluated against a simple baseline.
+
+The refreshed notebook output for its sample PDF recorded 19 sentence nodes (mean roughly 2,845 characters), 42 token nodes (about 1,508 characters on average), and 32 semantic nodes (about 1,508 characters on average, with a one-character minimum). These counts belong to that notebook’s sample run, not to a general property of the splitters. A one-character node is a reminder to inspect outputs and enforce suitable minimums or cleanup where needed.
+
+Example splitter code from the supplied notebook:
+
+```python
+sentence_splitter = SentenceSplitter(
+    chunk_size=1024,
+    chunk_overlap=200,
+    separator=" ",
+)
+sentence_nodes = sentence_splitter.get_nodes_from_documents(sample_papers)
+
+semantic_splitter = SemanticSplitterNodeParser(
+    buffer_size=1,
+    breakpoint_percentile_threshold=95,
+    embed_model=Settings.embed_model,
+)
+semantic_nodes = semantic_splitter.get_nodes_from_documents(sample_papers)
+```
+
+Semantic splitting in this example uses an embedding model to compare sentence meaning; it is not inherently an LLM-generated chunking operation. The class discussed the trade-off between small chunks (more precise retrieval but greater chance relevant detail is outside top-k) and large chunks (more surrounding context and potentially more generation input). No chunk size is universally optimal. Evaluate with representative questions and task-specific measures.
+
+### Chunk size and cost
+
+The instructor suggested trying multiple chunk sizes rather than fixing one based on a rule of thumb. The supplied evaluation notebook sketches a test over chunk sizes 128, 256, 512, 1024, and 2048 with a generated question set, response time, faithfulness, and relevancy. It downloads an Uber 2021 10-K PDF, generates questions from an initial subset, then queries and evaluates each configuration. The notebook’s current cells were refreshed in November 2026, and its model names/comments do not all match the code. It should be treated as a proposed experiment template—not evidence that those sizes were actually tested in class or that any size won.
+
+Chunk size does not change an embedding model’s output dimension. One chunk is converted to one vector of the configured dimension. However, chunking can affect embedding usage because it changes the number of chunks and input tokens sent, and it can affect answer-generation usage by changing how much retrieved text reaches the LLM. OpenAI’s documentation defines embeddings as vectors and describes configurable dimensions for applicable models; its API usage is based on input tokens. Check the embedding provider’s current [embedding guide](https://platform.openai.com/docs/guides/embeddings) and pricing for the chosen model.
+
+## Metadata, extraction, and node relationships
+
+The examples add basic metadata such as source, category, processing date, character/word count, chunk strategy, and flags derived from content. The class also demonstrated LLM-based `TitleExtractor` and `SummaryExtractor`. These extractors add useful retrieval/display fields but can cost money and can produce missing or incorrect values; inspect outputs before depending on them. The notebook’s own retained run showed a missing title for a node.
+
+Metadata filters can narrow a search to a subset of documents or nodes, but metadata is not itself a better chunking method. A field may be shared by many documents, and a filter may need multiple conditions. Fields used in filtering should have consistent types and a clear schema. Keep source identifiers and provenance so results can be traced.
+
+The parser can attach source, previous, and next relationships to nodes. The notebook also creates a simple parent/child relationship by linking detail nodes to a summary node. Such relationships can support context expansion, hierarchical retrieval, or neighboring-chunk fallback, but merely storing relationship data does not mean every vector-store query automatically expands to those nodes. Implement and test the relationship-aware retriever or post-retrieval logic explicitly.
+
+The instructor discussed duplicate prevention with a stable document fingerprint, such as a hash, and a persistent registry that associates the source with its indexed node IDs. That can support skipping unchanged files and managing updates/deletions. A raw file hash detects byte-identical files; normalize content first if formatting differences should still count as duplicates.
+
+## Ingestion pipelines
+
+The notebook constructs an `IngestionPipeline` with a splitter and embedding transformation, runs it on the input documents, and then makes an index from the resulting nodes:
+
+```python
+pipeline = IngestionPipeline(
+    transformations=[
+        SentenceSplitter(chunk_size=1024, chunk_overlap=200),
+        Settings.embed_model,
+    ],
+)
+nodes = pipeline.run(documents=sample_papers, show_progress=True)
+index = VectorStoreIndex(nodes=nodes)
+```
+
+This makes ingestion steps explicit and customizable. The broader design point is to separate relatively infrequent document preparation from repeated query-time retrieval and response generation. Persisted indexes and external vector stores introduce additional concerns—schema/version changes, update/delete semantics, backups, access control, and re-embedding after model changes—which were not fully covered in this session.
+
+## What was not completed in this recording
+
+The instructor deferred persistent vector-store setup, hybrid search, reranking, and the more advanced retrieval examples to later classes. Notebook 3 in the repository contains Chroma and Qdrant examples, persistence, streaming, and metadata auto-retrieval; the repository README calls the material refreshed in November 2026. Some of those examples and their outputs are therefore supplementary/current repository material, not necessarily live demonstrations from this recording. Likewise, `extras/04_advanced_retrieval.ipynb` and `extras/05_hybrid_search_and_reranking.ipynb` are later or separate materials and should not be represented as taught in Class 30.
+
+The class briefly discussed response evaluation, but the instructor said evaluation would receive a later lesson. The chunk-size evaluation notebook is a prepared follow-up exercise, not a set of results from this live class. Multimodal extraction and text-to-SQL were also deferred.
+
+## Live Q&A Highlights
+
+| Question / topic | Key answer and follow-up |
+|---|---|
+| Anunay — Open Knowledge Format | Is OKF suitable for RAG and proven at scale?<br>Smaller-document experiments were mentioned; very large scale was not validated. It was not a committed syllabus topic. Test on the target corpus. |
+| Rahul Chouhan — images/OCR | When will image extraction be covered?<br>Deferred to multimodal material; OCR/detection mentioned. No image pipeline was built here. |
+| Rahul Chouhan — evaluation | When will faithfulness/relevancy be covered?<br>Deferred to a later lesson; notebook is a template, not class results. |
+| Rajeswari — metadata and chunking | Does metadata improve chunk boundaries?<br>Metadata helps filter/organize retrieval candidates; it does not automatically improve chunking. |
+| Rajeswari — OKF/MCP | Is there an integration?<br>MCP is a tool/API interface; custom server can expose an application API. No built-in OKF integration identified. |
+| Gaurav Garg — metadata/dedup | Can metadata repeat; how to prevent duplicate indexing?<br>Shared values are normal; combine filters. A content fingerprint in a persistent registry (Postgres/Redis) was suggested, not implemented. |
+| Prana — vector payload | What is stored with each vector?<br>Vector, source text, and metadata are distinct logical fields; exact payload is backend-specific. |
+| Student — faithfulness/groundedness | What do the metrics mean and when taught?<br>Instructor deferred metric definitions and workflow; no thresholds or scores were set. |
+
+### Detailed answers and follow-ups
+
+
+### Does Open Knowledge Format (OKF) work for RAG at scale?
+
+**Anunay** asked about OKF and whether it could be used for RAG. The instructor said he had tried it with smaller documents but had not validated behavior at very large scale; it was not a committed syllabus topic. The useful follow-up is to test ingestion, retrieval quality, latency, and operational behavior on the intended corpus rather than infer scale from a small example.
+
+### When will image extraction and evaluation be covered?
+
+**Rahul Chouhan** asked about extracting images and evaluating retrieval/answers. The instructor deferred image handling to the later multimodal material, mentioning OCR and detection as part of that area. He also deferred systematic evaluation to a future lesson. This class did not provide a working image pipeline or completed evaluation protocol.
+
+### Does metadata make chunks more accurate? Can OKF work with MCP?
+
+**Rajeswari** asked about metadata for chunking accuracy and connecting OKF with MCP. The instructor clarified that metadata mainly helps filter and organize retrieval candidates; it does not automatically improve chunk boundaries. He described MCP as an interface for tools/APIs: a team can wrap its own application APIs in an MCP server, but the session did not identify a built-in OKF-MCP integration. APIs can be built first and exposed through an MCP server when useful.
+
+### Can multiple documents share metadata? How should duplicates be detected?
+
+**Gaurav Garg** asked whether common metadata values across files cause ambiguity and how to avoid indexing duplicates. The instructor said shared metadata values are normal; combine filters to narrow candidates. For deduplication he suggested a content fingerprint/hash stored in a separate persistent database or registry, for example Postgres or Redis. The class did not implement the registry.
+
+### What is stored with each vector?
+
+**Prana** asked about the storage shape. The instructor described the embedding, original text, and metadata as distinct logical fields, and suggested retaining text in the stored payload for tracing and inspection. Exact payload behavior is vector-store-specific; applications should verify what is actually persisted and returned by their adapter.
+
+### What are faithfulness/groundedness measures, and when will evaluation be taught?
+
+A student asked about RAGAS-style groundedness/faithfulness. The instructor deferred the metric definitions and evaluation workflow to a later evaluation lesson. The supplementary notebook mentions faithfulness and relevancy evaluators, but no class-run scores or accepted thresholds were established here.
+## Key Pointers to Remember
+
+- Start with a simple sentence splitter and inspect real nodes before adopting semantic splitting.
+- Treat chunk size, overlap, top-k, embedding model, and response synthesis as jointly tunable parameters.
+- Inspect retrieved source nodes before trying to fix a generated answer.
+- Keep provenance and original content accessible in a backend-appropriate schema.
+- Do not assume node relationships cause automatic context expansion.
+- Separate prepared notebook examples from what the live class actually executed.
+- Keep API keys in environment configuration and out of notebooks, transcripts, and published notes.
+
+## Action Items After Class 30
+
+- Build a baseline using a sentence splitter, vector index, and query engine; inspect source nodes before tuning generation.
+- Compare chunk size, overlap, top-k, and response modes on representative questions.
+- Inspect splitter outputs for tiny nodes and verify behavior against the installed LlamaIndex version.
+- Choose persistence and payload design for the selected vector-store adapter; test update/delete behavior.
+- Keep API keys in environment configuration and separate later repository examples from this live lesson.
+
+## Source and scope notes
+
+- **Course recording identity:** “15 Nov LlamaIndex” (2026-11-15), 3:17:10; VTT labels the instructor as `paul`, but the transcript dialogue is the instructor Krish Naik.
+- **Transcript:** course recording transcript; cleaned transcript 28,856 words and 1,424 speaker turns. All sections, including the final open-floor Q&A, were read.
+- **Instructor repository:** [sourangshupal/llama-index-tutorials](https://github.com/sourangshupal/llama-index-tutorials), checked-out commit `2f07a4a0f086571d39000b94431c277ae7f18455` dated 15 November 2026.
+- **Reviewed files:** `01_setup_and_basics.ipynb`, `02_documents_and_chunking.ipynb`, `03_indexing_and_simple_queries.ipynb`, `Evaluating_the_Ideal_Chunk_Size_for_a_RAG_System_using_LlamaIndex.ipynb`, and README. `data/sample_docs/` and `data/research_papers/` contain placeholders only. The matching shared technical PDF was not present; notebook outputs reference a Docling report from a previous run.
+- **Separated as later/extra material:** `extras/04_advanced_retrieval.ipynb` and `extras/05_hybrid_search_and_reranking.ipynb`; no claims from these are presented as Class 30 live instruction.
+- **Primary references for verification:** [LlamaIndex Settings](https://docs.llamaindex.ai/en/stable/module_guides/supporting_modules/service_context_migration/), [LlamaIndex vector index](https://docs.llamaindex.ai/en/stable/module_guides/indexing/vector_store_index/), [LlamaIndex response synthesis](https://docs.llamaindex.ai/en/stable/module_guides/querying/response_synthesizers/), [LlamaIndex ingestion pipeline](https://docs.llamaindex.ai/en/stable/module_guides/loading/ingestion_pipeline/), and [OpenAI embeddings](https://platform.openai.com/docs/guides/embeddings).
+- **Draft length target:** approximately 3,500–4,500 words, keeping the later-material caveat and all substantive Q&A if shortened.
+
+[Back to course index](Course_Notes_Index.md)
+
+---
+
+<a id="class-31"></a>
+
+# Class 31: LlamaIndex - Hybrid Retrieval and Fusion
+
+**Date:** 21 November 2026<br>
+**Instructor:** Paul<br>
+**Recording:** [Watch Class 31](https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b02011b64ddf0dddcb44884)<br>
+**Duration:** 3 hr 22 min 02 sec<br>
+**Scope:** LlamaIndex vector-store integrations and retrieval, followed by dense/sparse hybrid search, Reciprocal Rank Fusion (RRF), and Relative Score Fusion (RSF). Reranking and RAG evaluation were deferred to the next session.
+
+## Quick Updates
+
+- Completed the LlamaIndex vector-store and retrieval notebook discussion.
+- Compared dense semantic retrieval with sparse lexical retrieval.
+- Distinguished a manual normalized-score toy from formal RRF and RSF.
+- Deferred reranking and RAG evaluation to the next session.
+
+## Session map
+
+```mermaid
+flowchart TD
+  Q[User query] --> D[Dense semantic retrieval]
+  Q --> S[Sparse lexical retrieval: BM25 / TF-IDF]
+  D --> F{Fusion}
+  S --> F
+  F --> R[Ranked candidate chunks]
+  R --> G[Answer generation]
+```
+
+The session moves from the mechanics of using LlamaIndex with vector stores to the question of how to combine retrievers that produce different kinds of evidence. Dense retrieval captures semantic similarity; sparse retrieval catches lexical matches and terminology. Fusion combines their ranked candidates or scores. A later reranker can improve the ordering of the fused candidates, but the class did not implement that step or RAGAS evaluation.
+
+## LlamaIndex building blocks
+
+The instructor revisited a notebook using a PDF corpus and a query engine. The general flow is: parse documents, split into nodes/chunks, embed and index them, create a retriever or query engine, then synthesize an answer from retrieved context. The examples discussed LlamaIndex defaults and integrations with Chroma, Qdrant, Milvus, Weaviate, and LanceDB. Provider-specific persistence and hybrid-search capabilities differ; an integration wrapper is not necessarily equivalent to the vector database’s native API.
+
+An index may be persisted and restored through LlamaIndex storage abstractions. In the examples, a `StorageContext` holds storage components and `load_index_from_storage` restores an index from its persisted representation. The embedding model and vector dimensionality must remain compatible with the stored vectors. The session mentioned OpenAI `text-embedding-3-small` (1536 dimensions in the demonstrated configuration), `all-MiniLM-L6-v2`, and BGE-M3 as examples, not as a universal model recommendation.
+
+LlamaIndex’s global `Settings` can hold defaults such as the embedding model, avoiding repeated configuration at each call site. This is convenient in a notebook, but explicit per-index configuration can make production behavior easier to inspect and test. An auto-retriever can use an LLM to infer metadata filters from the natural-language query. That may reduce manual filter construction, but it adds model latency and cost and should be evaluated against a simpler, explicit filter.
+
+## Dense and sparse retrieval
+
+### Dense retrieval
+
+The query and each chunk are represented as vectors. Similarity search retrieves candidates whose embeddings are close under the configured metric. Dense search can retrieve semantically related text even when it does not repeat the query’s exact words. Its weaknesses include poor handling of identifiers, rare names, exact phrases, or other lexical details, depending on corpus and embedding model.
+
+### Sparse retrieval
+
+BM25 and TF-IDF are lexical methods: token overlap and term statistics influence a document’s score. Sparse search is useful when exact terms matter but may miss a paraphrase. The instructor demonstrated sparse and dense retrieval over a climate-change document, then compared their outputs. Neither method is guaranteed to win for every query class.
+
+### Combining them
+
+The notebook discussion included two distinct fusion ideas that should not be conflated:
+
+1. **The manual score-combination toy:** normalize dense and sparse scores (the example used min-max normalization) and calculate a weighted score. Conceptually, for document `d`,
+
+   `combined(d) = α × normalized_dense(d) + (1 − α) × normalized_sparse(d)`.
+
+   Then sort by the combined value. The class discussion surfaced an important implementation trap: the two retrievers can return different orders and may not return the same candidate set. Scores must be joined by stable document identity, with missing values handled deliberately. The student raised this alignment issue; the instructor acknowledged it and clarified that the earlier manual function was only a toy score fusion, not the formal RSF example. Do not present that code as a complete, production-safe fusion implementation.
+
+2. **Formal Reciprocal Rank Fusion (RRF):** combine ranks rather than raw scores. A common form is `RRF(d) = Σᵢ wᵢ / (k + rankᵢ(d))`, where each retriever contributes according to the document’s rank, `wᵢ` is an optional retriever weight, and `k` is a smoothing constant often set to 60. A document absent from one result list receives no contribution from that list. Since RRF uses ranks, it avoids directly comparing incompatible dense and sparse score scales.
+
+3. **Relative Score Fusion (RSF):** normalize each retriever’s scores onto a comparable relative scale, then combine the normalized values with weights. The demonstrated explanation used min-max normalization. RSF retains information about score gaps, so its output depends on the score distribution and normalization choices; unlike RRF, it is not rank-only.
+
+The instructor’s preference for giving dense search greater weight was an example heuristic, not a general rule. Tune weights and candidate depths against a representative query set and a ranking metric. The right approach depends on whether the application needs exact-term recall, semantic paraphrase handling, or both.
+
+## Practical decisions and cautions
+
+- Collections, indexes, and partitions should follow access, lifecycle, and retrieval needs. Do not create a new collection for every small corpus fragment merely because the vector count is growing.
+- Keep embedding dimensions and embedding spaces consistent within an index. Changing embedding models generally requires a separately indexed corpus or a deliberate re-embedding/migration.
+- Attach useful metadata at ingestion so the retriever can filter on document type, tenant, date, or other meaningful attributes. A metadata filter is not by itself an authorization system; verify the database and application’s access-control guarantees.
+- For continually updated corpora, define an ingestion and versioning process. The instructor’s suggestion to stage data in a separate collection before swapping it into service is one possible deployment pattern, not a universal requirement.
+- Query rewriting is a separate transformation step; it is not automatically implied by a query engine. Short or ambiguous questions may need clarification, rewriting, or query expansion, and these paths should be evaluated.
+- An LLM-based auto-retriever can generate metadata filters but should not be assumed to solve scale, authorization, or retrieval-quality problems.
+- The instructor’s comparisons of vector database products and recommendations (including preferences for Qdrant, Milvus, Weaviate, LanceDB, and Chroma) are experience-based opinions. Product capabilities, costs, and security features vary by version and deployment.
+
+## Live Q&A Highlights
+
+| Question / topic | Key answer and follow-up |
+|---|---|
+| How do dense and sparse retrieval differ? | Dense search matches semantic vectors; sparse BM25/TF-IDF uses lexical signals. Combining them can help across query types.<br>Evaluate by query class; neither method wins universally. |
+| How do RRF and RSF differ? | RRF combines reciprocal ranks; RSF normalizes and combines scores.<br>Score normalization and candidate alignment need care in RSF/manual fusion. |
+| Must retriever lists have the same order? | No; combine by stable document identity rather than list position.<br>Define handling for missing candidates and duplicate chunks. |
+| Does LlamaIndex automatically rewrite queries or infer filters? | These are optional components; auto-retrieval can infer metadata filters.<br>LLM-driven filtering adds cost/latency and is not an authorization mechanism. |
+| How should collections, dimensions, and access be handled? | Organize indexes by lifecycle, metadata, isolation, and access patterns; keep vector spaces compatible.<br>Product ACL and DB guarantees vary; verify the selected deployment. |
+| What about OCR languages and provider recommendations? | The instructor requested sample files before advising on multilingual OCR.<br>Vendor comparisons were experience-based, not benchmark findings. |
+
+### Detailed discussion
+
+### What is the difference between dense and sparse search?
+
+Dense retrieval compares semantic vector representations. Sparse retrieval relies on token-level lexical signals such as BM25 or TF-IDF. Dense retrieval may match paraphrases; sparse retrieval may preserve exact-term matches. A hybrid approach can combine their strengths, provided the fusion implementation and evaluation are sound.
+
+### How do RRF and RSF differ?
+
+RRF accumulates reciprocal rank contributions; it does not need the retrievers’ raw scores to share a scale. RSF normalizes relative scores and combines those values, so score calibration/distribution matters. The instructor worked through a small ranked-list calculation for RRF and weighted examples. A higher weight gives one retriever a larger contribution.
+
+### Do the two retrieval lists need matching order?
+
+No. Their rankings are independent. But manual score fusion must align items by document identity, not by list position. If one list omits a candidate, the implementation needs a defined missing-score policy. This was raised during the lecture and remains a useful code-review check.
+
+### Does LlamaIndex always generate filters or rewrite a query?
+
+No. The auto-retriever can ask an LLM to derive metadata filters, but it is an optional component with cost and latency. Query transformation is also a separate feature that must be configured where needed.
+
+### How should indexes and collections be organized?
+
+Organize around data lifecycle, metadata, isolation, and access patterns. Avoid treating collection count as a direct substitute for sharding or database sizing. If a single collection mixes incompatible vector dimensions or model spaces, similarity comparisons become invalid; separate indexes or re-embed consistently.
+
+### What about duplicate data, ACLs, and enterprise access?
+
+Use stable document IDs, source/version metadata, and idempotent ingestion to detect duplicates and updates. Access control must be designed in the application and verified against the selected provider/deployment. The instructor made broad comments about what vector stores do or do not provide; those are not portable claims across products.
+
+### Which OCR languages or vector DB are best?
+
+The instructor discussed multilingual OCR needs and asked for sample documents before making a more specific assessment. The session did not establish a comparative benchmark. Vendor and product recommendations were instructor opinion, not a measured result in this lecture.
+
+### What was postponed?
+
+Reranking and retrieval/generation evaluation were reserved for the next class. The Q&A also touched on observability and project sequencing, but did not add implementation material to this notebook.
+## What's Next
+
+The next class was planned to cover reranking and RAG evaluation. Those topics were not completed in this session.
+
+## Key Pointers to Remember
+
+- RRF is rank-based; RSF uses normalized scores. Do not use the terms interchangeably.
+- The manually weighted score example was a toy demonstration, not the formal RSF implementation.
+- Join dense and sparse candidates using document identity, never list position.
+- Keep embedding dimensions/models compatible within an index and treat ACLs as an application/deployment design requirement.
+- Tune fusion and retriever weights against representative queries; the instructor’s dense-heavy weighting was a heuristic.
+
+## Action Items After Class 31
+
+- Re-run dense-only, sparse-only, and hybrid retrieval on a representative query set.
+- Inspect candidate overlap and document identity handling in any score-fusion implementation.
+- Compare RRF and RSF with an agreed ranking metric before choosing weights.
+- Check the selected vector store’s current persistence, filtering, and access-control documentation.
+
+## Resource note
+
+The supplied 21-page PDF at the provided course resource URL is **Gao et al., “Retrieval-Augmented Generation for Large Language Models: A Survey,” arXiv:2312.10997v5 (27 March 2024)**. It is a survey, not the Self-RAG paper. Its figures show the standard indexing → retrieval → generation pipeline and the paper’s naive/advanced/modular RAG taxonomy. The survey discusses hybrid retrieval, reranking, query optimization, and evaluation as areas in the broader RAG design space; it is background reading rather than a worked source for the session’s LlamaIndex code. The primary Self-RAG paper is Asai et al., arXiv:2310.11511.
+
+## Sources
+
+- [Course recording transcript] (class recording, 21 November; fully reviewed through closing Q&A).
+- [Supplied RAG survey PDF](https://arxiv.org/abs/2312.10997), Gao et al., *Retrieval-Augmented Generation for Large Language Models: A Survey*, v5.
+- [Self-RAG primary paper](https://arxiv.org/abs/2310.11511), Asai et al. (mentioned in class; distinct from the supplied PDF).
+- [LlamaIndex documentation](https://docs.llamaindex.ai/).
+
+**Code provenance:** no class-specific instructor notebook or code repository was available with the supplied materials. The score equation above is a compact restatement of the instructor’s demonstrated method, not copied runnable code. No API keys or transcript excerpts are included.
+
+[Back to course index](Course_Notes_Index.md)
+
+---
+
+<a id="class-32"></a>
+
+# Class 32: LlamaIndex - Reranking and RAG Evaluation
+
+**Date:** 22 November 2026<br>
+**Instructor:** Paul<br>
+**Recording:** [Watch Class 32](https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b036e4f677b28541f906865)<br>
+**Duration:** 3 hr 43 min 26 sec<br>
+**Scope:** Two-stage retrieval with cross-encoder reranking; model/API examples; six RAG evaluation metrics; and production evaluation and monitoring practices.
+
+## Quick Updates
+
+- Covered reranking after initial candidate retrieval and the latency/quality tradeoff.
+- Compared cross-encoder and bi-encoder roles and discussed Jina, BGE, Cohere, MiniLM, and LLM-based approaches.
+- Introduced six RAGAS-style metrics across retrieval, generation, and end-to-end behavior.
+- Closed with production evaluation, data preparation, monitoring, modality routing, and scale considerations.
+
+## Session map
+
+```mermaid
+flowchart LR
+  Q[Query] --> R[Retriever: dense / sparse / hybrid]
+  R --> C[Candidate chunks]
+  C --> X[Cross-encoder reranker]
+  X --> K[Top relevant context]
+  K --> L[Generator]
+  L --> A[Answer]
+  C --> E[Retrieval evaluation]
+  A --> E2[Generation / end-to-end evaluation]
+```
+
+Retrieval is typically the broad candidate-generation stage; reranking is a more expensive second stage that reorders a smaller candidate set using the query and each candidate together. Evaluation then asks separate questions about retrieval coverage, ordering, and whether the generated answer is supported and relevant. Neither adding a reranker nor choosing a single metric guarantees answer quality; measure the behavior on a representative dataset.
+
+## Reranking
+
+### Bi-encoder versus cross-encoder
+
+A bi-encoder independently embeds the query and documents, enabling the document vectors to be computed in advance and searched efficiently. A cross-encoder jointly processes a query-document pair (or a candidate list, for listwise methods) and predicts relevance. Joint interaction can produce a better ordering for the candidates it sees, but per-query scoring costs more than vector lookup. A practical design therefore retrieves a manageable top-N set first and reranks that set, instead of applying a cross-encoder to the entire corpus.
+
+Rerank scores are relevance signals for ordering, not calibrated probabilities unless a model explicitly documents such calibration. Keep original document IDs and metadata attached as candidates move through stages. Select the final top-K with a measured latency/context-size tradeoff.
+
+### Models and approaches discussed
+
+The instructor compared an LLM with structured output, Hugging Face cross-encoder models (including MiniLM), Jina reranker v3, BGE rerankers, Cohere’s API, and Qwen-based models. He recommended lighter models and named Jina/BGE from his own experience; treat this as an instructor preference, not a benchmark conclusion. For each candidate, compare relevance quality, latency, throughput, license, language/domain coverage, hosting constraints, and cost on the task’s own data.
+
+The course resource for Jina is its model card. The card identifies `jina-reranker-v3` as a multilingual listwise reranker, based on Qwen3-0.6B, with a 0.6B parameter count and a reported maximum of 64 candidate documents in a 131K-token context. These are vendor-reported specifications and benchmark results, not guarantees of application performance. The current card points new projects toward v3.5, a fact that changes over time; the lesson itself demonstrated v3. Do not silently replace the historical class example with the newer successor.
+
+The model card’s API usage shape is query plus a list of candidate documents, returning relevance scores and original input indices. A local example calls `model.rerank(query, documents, top_n=...)`. The Hugging Face page requires `trust_remote_code=True` for this model; review and pin remote model code before executing in a controlled environment. The API example uses a placeholder key only; no credentials from the live demo are reproduced here.
+
+### What reranking can and cannot fix
+
+The instructor’s example about “capital of France” showed that retrieval can return keyword-overlapping chunks that do not contain the answer. A reranker may demote such chunks if the evidence is clear, but it cannot recover the right answer if the retriever never returned a useful candidate. Poor parsing, chunk boundaries, and metadata can impose a hard ceiling on retrieval quality. Improve the source extraction and chunking before treating reranking as a cure-all.
+
+Reranking after hybrid retrieval is valid: fuse dense and sparse candidates first, then score the union. Remove duplicate chunks and preserve provenance before passing candidates to the reranker. Reranking can increase latency and API/GPU cost; evaluate the gains and define a fallback/timeout policy if used on a critical path.
+
+The class also discussed custom retrievers and contextual compression. LangChain examples shown in the lesson are version-sensitive; use current library documentation before copying an older `BaseRetriever` or “classic” compression API. A custom domain reranker may be useful where current models fail on specialized terminology or language, but it requires suitable labeled pairs/listwise examples, a reliable evaluation set, and maintenance as the corpus changes.
+
+## RAG evaluation: six metrics
+
+The instructor demonstrated manual calculations beside a RAGAS run. The figures below are teaching examples from one small sample, not expected production scores. LLM-as-judge and embedding-based metrics can vary with evaluator model, prompts, version, and data. Pin tool versions and inspect individual examples rather than relying on a single aggregate.
+
+| Metric | Main question | Typical direction | Reference requirement / caveat |
+|---|---|---|---|
+| Faithfulness | Are response claims supported by the retrieved context? | Higher is usually better | Uses response and retrieved contexts; judge may decompose answer into claims. |
+| Response relevancy | Does the response address the user query? | Higher is usually better | The lesson generated hypothetical questions from the answer and compared embeddings; this is not factual correctness. |
+| Context precision | Are relevant retrieved items ranked near the top? | Higher is usually better | Relevance labels/judgments are needed; exact formula is metric/version-specific. |
+| Context recall | Does retrieved context contain the information needed by the reference answer? | Higher is usually better | Requires a reference answer/claims in the variant used. |
+| Context entities recall | Are reference-answer entities present in retrieved context? | Higher is usually better | Entity extraction can vary, and matching alone does not establish factual support. |
+| Noise sensitivity | Does irrelevant context lead the system to make incorrect claims? | Lower is better | Sensitive to evaluator definitions and answer/reference setup. |
+
+### 1. Faithfulness
+
+The lesson decomposed a generated response into claims and checked whether context supported them. Its simple example scored 0.5; the RAGAS demonstration also returned 0.5. Interpret faithfulness as support relative to the provided context, not as a guarantee that the context itself is correct or complete. A faithful response can still be wrong if the source corpus is wrong.
+
+### 2. Response relevancy
+
+The instructor generated three possible questions from an answer, embedded those questions and the original user query, and averaged cosine similarity. The illustrative manual score was about 0.88, while the RAGAS run showed about 0.93. This measures topical alignment, not truth, completeness, or user satisfaction. A fluent answer that is on-topic but unsupported can score well here and poorly on faithfulness.
+
+### 3. Context precision
+
+Context precision concerns the ordering and relevance of retrieved chunks: useful chunks should appear early, while irrelevant chunks should not crowd the top ranks. The lecture used an Eiffel Tower example, with a well-ordered list at 1 and a poorer ordering around 0.42. The class’s formula was a pedagogical average-precision sketch; RAGAS metric definitions can vary by implementation/version and whether reference labels or an LLM judge are used. Consult the current metric documentation rather than copying a simplified formula into production evaluation.
+
+### 4. Context recall
+
+Context recall compares information needed by the reference answer with information present in the retrieved contexts. The class example found two of three reference claims and returned approximately 0.67. High recall can coexist with low precision: a large context may contain the answer plus much irrelevant material.
+
+### 5. Context entity recall
+
+This variant extracts named entities from the reference answer and context and measures coverage. The instructor’s example missed a date/entity and produced about 0.67 manually; RAGAS reported 0.25, illustrating how entity extraction and matching decisions can change results. Treat it as a diagnostic for entity-heavy tasks, not a universal proxy for retrieval quality.
+
+### 6. Noise sensitivity
+
+Noise sensitivity asks whether irrelevant retrieved context is associated with incorrect response claims; lower values indicate less susceptibility under the metric’s definition. The lesson example was about 0.33 manually and in RAGAS. Candidate mitigations discussed included better chunking, reranking, metadata filters, relevance thresholds, and query transformation. The instructor favored these over simply shrinking top-K, but this is an empirical tradeoff: too-small K can reduce recall. Evaluate both missed evidence and noise.
+
+### A useful grouping
+
+- **Generation-focused:** faithfulness and response relevancy.
+- **Retrieval-focused:** context precision, context recall, and context entity recall.
+- **Interaction/end-to-end concern:** noise sensitivity.
+
+These categories are a practical teaching aid, not mutually exclusive system boundaries. Metric input requirements differ by implementation. Build an evaluation set with query, answer, retrieved contexts, and reference data where needed; identify missing labels explicitly rather than filling them with guesses.
+
+## Building a production evaluation loop
+
+The instructor recommended evaluating batches and maintaining feedback/observability rather than treating every online answer as a hand-judged experiment. A useful loop is:
+
+1. Sample representative queries, including common, difficult, multilingual, and out-of-scope cases.
+2. Save retrieved candidates, their ranks, the final context, answer, versions, and latency metadata with appropriate privacy controls.
+3. Score retrieval and generation separately using multiple metrics and human review on a smaller calibration set.
+4. Compare changes against a stable baseline; inspect regressions by query class and document type.
+5. Set task-specific thresholds and alert on drift, missing sources, or latency/cost changes.
+6. Use user feedback as evidence to prioritize review, not as a direct unfiltered training label.
+
+The instructor’s architecture advice emphasized source classification and parsing, chunk/metadata design, modality-appropriate embeddings, separate handling where data types require it, and a reranking stage. He described investing substantial early effort in parsing heterogeneous enterprise data, and raised the cost of multimodal GPU processing and the possibility of using serverless GPU capacity for intermittent workloads. These are practical experience-based recommendations; profile the actual workload and security constraints before adopting them.
+
+One Q&A concerned very large organization-wide data and whether every item can be evaluated. A practical answer is to use stratified, representative samples and targeted failure sets, then expand coverage where risk or drift warrants it. The lecture did not provide a validated universal sample size. An off-topic query also needs an explicit policy or guardrail; retrieval metrics alone do not establish safe refusal behavior.
+
+## Live Q&A Highlights
+
+| Question / topic | Key answer and follow-up |
+|---|---|
+| Can a reranker follow hybrid retrieval? | Yes: retrieve/fuse candidates, deduplicate, then rerank while preserving IDs.<br>Rerank only a measured candidate set; account for added latency and cost. |
+| What does a reranker receive? | A cross-encoder jointly scores a query and candidate; listwise models can consider multiple candidates together.<br>Architecture details vary by model; Jina v3 is described as listwise. |
+| Is response relevancy factual correctness? | No. It tests topical alignment; faithfulness checks grounding in retrieved context.<br>Use multiple metrics and reference/human review where appropriate. |
+| Do all metrics require a reference answer? | No; input requirements vary by metric and implementation.<br>Verify the current RAGAS schema/version; some recall/precision variants require references or judgments. |
+| Why did manual and RAGAS scores differ? | LLM judging, embedding comparisons, generated questions, and entity extraction vary.<br>Inspect cases and calibrate evaluators instead of assuming scores are interchangeable. |
+| How to evaluate very large corpora or off-topic requests? | Use representative stratified samples and separately measure refusal/topic policy behavior.<br>No universal sample size was established in class. |
+| What production work matters first? | Parse/classify source data, design chunking and metadata, then choose retrieval/reranking and monitoring.<br>Validate on workload and constraints; recommendations are experience-based. |
+| Was the prior class’s manual fusion formal RSF? | No; the instructor clarified it was a simplified manual score combination.<br>Align scores by stable document identity and distinguish that toy from formal RSF. |
+
+### Detailed discussion
+
+### Can the reranker follow a hybrid retriever?
+
+Yes. Retrieve dense and sparse candidates, combine them using a chosen fusion strategy, deduplicate, and rerank the resulting set. Preserve source IDs so reordering does not lose provenance.
+
+### Why use an API versus a local model?
+
+The tradeoff includes latency, throughput, operating cost, data residency, model updates, hardware availability, and operational ownership. No provider is always faster or cheaper. Benchmark with representative query lengths and concurrency; verify retention and privacy terms for hosted services.
+
+### What does a cross-encoder receive?
+
+Typically the query and one candidate document together for scoring. A listwise model may jointly consider multiple candidates. Do not describe these as equivalent architectures: the Jina v3 card specifically describes a listwise approach with query/document interaction in a shared context.
+
+### Can a custom reranker help a niche domain?
+
+Possibly, if current models underperform on that domain and there is enough high-quality labeled relevance data to train or adapt a model. First establish a baseline, check parsing/chunking, and construct a held-out set. A custom model without reliable labels can overfit or make ranking worse.
+
+### Is answer relevancy the same as factual correctness?
+
+No. Relevance assesses whether the answer addresses the query; faithfulness assesses grounding in retrieved evidence. Reference-based correctness is another evaluation dimension. Use complementary metrics and human review for high-impact uses.
+
+### Do all metrics need a reference answer?
+
+No, input requirements differ. The class’s faithfulness and answer-relevancy examples used query/answer/context signals. Context recall and some precision/entity/noise variants use reference material or judged relevance. Confirm the specific metric’s current schema and assumptions.
+
+### What caused differences between manual and RAGAS scores?
+
+The session showed divergence for response relevancy and particularly entity recall. LLM judgment, generated questions, entity extraction, prompts, and library versions can produce different outcomes. That disagreement is a reason to inspect cases and calibrate the evaluator, not to assume one tool is necessarily correct.
+
+### How should huge corpora and off-topic questions be evaluated?
+
+Use a representative, stratified test suite plus risk-based edge cases; evaluate the abstention/topic policy separately from retrieval relevance. The instructor did not give a universal sample size. If a task must reject unrelated questions, measure that behavior directly.
+
+### What production advice came from the closing discussion?
+
+The instructor put ingestion and data understanding first: identify document structures, parse them reliably, define chunking and metadata, and choose embeddings suited to the modality and query mix. If text and multimodal content need different models or indexes, route queries intentionally and account for cost. Add reranking only after retrieval and evaluate quality/latency. Use feedback and batch metrics to detect changes; large-scale vector systems need their own capacity and index tuning. These are recommendations to test in context, not promised outcomes.
+
+### What did the instructor clarify about the previous class’s score fusion?
+
+A student noted that ordering and matching document lists can make manually combined scores misleading. The instructor agreed with the concern and clarified that the previous day’s function was a simplified manual combination, not the formal RSF example. Preserve that distinction when reusing or explaining the earlier notebook.
+## What's Next
+
+Continue testing retrieval and reranking together, then use evaluation results to guide chunking, filtering, model, and latency decisions. Apply current library documentation when adapting version-sensitive APIs shown in the session.
+
+## Key Pointers to Remember
+
+- Retrieval finds a candidate set; reranking reorders only candidates it receives.
+- A reranker score is a ranking signal, not automatically a calibrated probability.
+- Parsing and chunking quality constrain downstream retrieval and reranking quality.
+- Faithfulness, response relevancy, context precision/recall, entity recall, and noise sensitivity measure different behaviors.
+- LLM-as-judge scores are evaluator-dependent; pin versions, calibrate, and inspect examples.
+- Reranking trades extra cost/latency for potentially better ordering. Measure the tradeoff on representative data.
+
+## Action Items After Class 32
+
+- Build a small evaluation set with queries, retrieved contexts, answers, and references where required.
+- Benchmark retrieval-only against retrieval-plus-reranking using ranking and answer-quality metrics.
+- Review false positives, missed evidence, noisy context, and entity extraction disagreements.
+- Record model/library versions, latency, and costs; check current RAGAS, LangChain, and Jina documentation before adapting examples.
+- Add stratified production evaluation and feedback review, with separate tests for off-topic/refusal behavior.
+
+## Sources and provenance
+
+- [Course recording transcript] (class recording, 22 November; fully reviewed through the final Q&A and follow-ups).
+- [Jina reranker v3 model card](https://huggingface.co/jinaai/jina-reranker-v3) and [technical report](https://arxiv.org/abs/2509.25085). The model card now recommends v3.5 for new projects; this note records the v3 model discussed in class.
+- [RAGAS available metrics](https://docs.ragas.io/en/latest/concepts/metrics/available_metrics/), plus its linked metric-specific documentation. Metric behavior is version-sensitive.
+- [Sentence Transformers Cross-Encoder documentation](https://www.sbert.net/examples/cross_encoder/applications/README.html) for the retrieve-then-rerank pattern.
+
+**Code provenance:** no instructor notebook or code repository was linked for this class. The source resource was the Jina model card, which provides a local usage shape. The notes do not reproduce runnable lesson code or any API credential. Code/API details should be checked against the library version used by the course before execution.
 
 [Back to course index](Course_Notes_Index.md)
 

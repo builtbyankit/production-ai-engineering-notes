@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://builtbyankit.github.io/production-ai-engineering-notes/Class_29_General_Discussion_Notes.html" />
+      <link rel="shortcut icon" href="img/favicon.ico" />
+    <title>29 · General discussion - Production AI Engineering Notes</title>
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/theme_extra.css" />
+        <link href="assets/vendor/katex/katex.min.css" rel="stylesheet" />
+        <link href="stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "29 \u00b7 General discussion";
+        var mkdocs_page_input_path = "Class_29_General_Discussion_Notes.md";
+        var mkdocs_page_url = "/production-ai-engineering-notes/Class_29_General_Discussion_Notes.html";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+    <![endif]--> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="index.html" class="icon icon-home"> Production AI Engineering Notes
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="./search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="index.html">Course overview</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Foundations</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_01_Induction_and_Course_Roadmap_Notes.html">01 · Induction and course roadmap</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_02_Software_Setup_Notes.html">02 · Software setup</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_03_PyTorch_Fundamentals_Notes.html">03 · PyTorch fundamentals</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Transformers</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_04_Transformers_101_Part_1_Notes.html">04 · Transformers 101, part 1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_05_Transformers_101_Part_2_Notes.html">05 · Transformers 101, part 2</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_06_Multi_Head_Attention_Notes.html">06 · Multi-head attention</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_07_Transformer_Architecture_Notes.html">07 · Transformer architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_08_Annotated_Transformer_Implementation_Notes.html">08 · Transformer implementation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_09_Transformer_Training_Notes.html">09 · Transformer training</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_10_Transformer_Training_and_Inference_Notes.html">10 · Training and inference</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Tokenization</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_11_Tokenization_Foundations_Notes.html">11 · Tokenization foundations</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_12_Subword_Tokenization_Notes.html">12 · Subword tokenization</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_13_Custom_Domain_Tokenization_Notes.html">13 · Custom domain tokenization</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_14_Offset_Mapping_and_Prompting_Notes.html">14 · Offset mapping and prompting</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Prompting and structure</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_15_Prompt_Engineering_Notes.html">15 · Prompt engineering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_16_Structured_Generation_Notes.html">16 · Structured generation</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">DSPy</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_17_DSPy_Part_1_Notes.html">17 · DSPy, part 1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_18_DSPy_Part_2_Notes.html">18 · DSPy, part 2</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Fine-tuning and inference</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_19_Fine_Tuning_Transformer_Architectures_Notes.html">19 · Fine-tuning architectures</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_20_KV_Cache_Notes.html">20 · KV cache</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_21_Attention_Variants_Notes.html">21 · Attention variants</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_22_MLA_and_RoPE_Notes.html">22 · MLA and RoPE</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_23_FlashAttention_and_PyTorch_SDPA_Notes.html">23 · FlashAttention and SDPA</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Model scaling</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_24_LLM_Scaling_Laws_Notes.html">24 · Scaling laws</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">RAG and agents</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="Class_25_AI_Application_Engineering_and_RAG_Foundations_Notes.html">25 · Application engineering and RAG</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_26_LangChain_RAG_HR_Assistant_Notes.html">26 · LangChain HR assistant</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_27_LangGraph_Foundations_Notes.html">27 · LangGraph foundations</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_28_LangGraph_Workflows_Notes.html">28 · LangGraph workflows</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">29 · General discussion</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#session-summary">Session summary</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#quick-updates">Quick Updates</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#whats-next">What's Next</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#course-progress-and-roadmap">Course progress and roadmap</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#framework-and-tooling-perspective">Framework and tooling perspective</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#practical-engineering-notes-from-the-discussion">Practical engineering notes from the discussion</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#selecting-a-vector-database">Selecting a vector database</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#choosing-embedding-dimensions">Choosing embedding dimensions</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#attention-kv-cache-and-flashattention">Attention, KV cache, and FlashAttention</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#metadata-filtering-and-duplicate-detection">Metadata, filtering, and duplicate detection</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#mcp-and-application-data">MCP and application data</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#live-qa-highlights">Live Q&amp;A Highlights</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#detailed-answers-and-follow-ups">Detailed answers and follow-ups</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#how-should-a-team-choose-a-vector-database">How should a team choose a vector database?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#what-embedding-dimension-should-we-use">What embedding dimension should we use?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#how-do-mla-rope-and-kv-cache-techniques-fit-together">How do MLA, RoPE, and KV-cache techniques fit together?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#which-framework-should-i-use-and-are-voice-agents-included">Which framework should I use, and are voice agents included?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#do-i-need-an-orchestration-framework-for-llm-as-a-judge">Do I need an orchestration framework for LLM-as-a-judge?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#what-is-the-status-of-multimodal-rag">What is the status of multimodal RAG?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#how-should-memory-be-added-to-a-custom-rag-application">How should memory be added to a custom RAG application?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#how-will-students-use-gpus-and-cuda">How will students use GPUs and CUDA?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#when-will-inference-engines-quantization-and-deployment-be-covered">When will inference engines, quantization, and deployment be covered?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#can-the-course-recommend-a-path-for-medical-image-super-resolution">Can the course recommend a path for medical-image super-resolution?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#is-okf-part-of-the-syllabus-and-does-it-scale">Is OKF part of the syllabus, and does it scale?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#how-does-metadata-relate-to-chunking-and-can-okf-be-exposed-through-mcp">How does metadata relate to chunking, and can OKF be exposed through MCP?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#can-documents-share-metadata-values-how-do-i-deduplicate-them">Can documents share metadata values? How do I deduplicate them?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#what-does-a-vector-record-contain">What does a vector record contain?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#what-about-handwritten-notes-and-other-class-resources">What about handwritten notes and other class resources?</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#key-pointers-to-remember">Key Pointers to Remember</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#action-items-after-class-29">Action Items After Class 29</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#source-and-scope-notes">Source and scope notes</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_30_LlamaIndex_Foundations_Notes.html">30 · LlamaIndex foundations</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_31_LlamaIndex_Hybrid_Retrieval_and_Fusion_Notes.html">31 · Hybrid retrieval and fusion</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_32_LlamaIndex_Reranking_and_RAG_Evaluation_Notes.html">32 · Reranking and RAG evaluation</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="Course_Quick_Revision.html">Quick revision</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="downloads.html">Downloads</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Production AI Engineering Notes</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="index.html" class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">RAG and agents</li>
+      <li class="breadcrumb-item active">29 · General discussion</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="class-29-general-discussion-and-course-roadmap">Class 29: General Discussion and Course Roadmap<a class="headerlink" href="#class-29-general-discussion-and-course-roadmap" title="Permanent link">&para;</a></h1>
+<p><strong>Date:</strong> 14 November 2026<br>
+<strong>Recording:</strong> <a href="https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6af8a335092a3ac3861eb4d2">Watch General Discussion</a><br>
+<strong>Instructor:</strong> Krish Naik<br>
+<strong>Duration:</strong> 53 min 58 sec</p>
+<h2 id="session-summary">Session summary<a class="headerlink" href="#session-summary" title="Permanent link">&para;</a></h2>
+<p>This was a planning and open-discussion session rather than a technical lecture. Krish Naik said at the start that there was no new topic being taught. The class reviewed which foundations had been covered, answered questions about upcoming subjects, and clarified course logistics. Treat the roadmap and tool preferences below as what the instructor said on this date, not as a guaranteed schedule or universal recommendations.</p>
+<p>The next class was announced as the start of LlamaIndex. The instructor estimated that the LlamaIndex module could take five or six sections. Other topics mentioned for later included remaining LangChain material, text-to-SQL, multimodal RAG, hybrid search and reranking, deep agents, middleware, scaling laws, fine-tuning, model distillation, and smaller language models. These items were discussed as plans or possibilities; no firm dates were committed to in this session.</p>
+<h2 id="quick-updates">Quick Updates<a class="headerlink" href="#quick-updates" title="Permanent link">&para;</a></h2>
+<ul>
+<li>This was a general discussion, not a new technical lecture.</li>
+<li>LangChain foundations, LangSmith, RAG, and core LangGraph concepts were considered covered.</li>
+<li>LlamaIndex was announced for the next class, with an estimate of five or six sections.</li>
+<li>Text-to-SQL, multimodal retrieval, hybrid search, reranking, fine-tuning, and deployment remained future topics.</li>
+<li>The course listing exposed a transcript only; no matching PDF, notebook, or code was available.</li>
+</ul>
+<h2 id="whats-next">What's Next<a class="headerlink" href="#whats-next" title="Permanent link">&para;</a></h2>
+<p>LlamaIndex was announced for the next class. Later subjects included remaining LangChain and retrieval topics, multimodal work, fine-tuning, distillation, scaling laws, and deployment. Dates and final ordering were not fixed in this discussion.</p>
+<h2 id="course-progress-and-roadmap">Course progress and roadmap<a class="headerlink" href="#course-progress-and-roadmap" title="Permanent link">&para;</a></h2>
+<p>The instructor considered the course’s introductory LangChain material, LangSmith, RAG, and core LangGraph concepts covered. He named foundations such as graph state, nodes, and edges. The class discussed whether every student had already reached hybrid search and reranking; those were still viewed as follow-on material rather than something completed by everyone.</p>
+<p>The announced sequence was to begin LlamaIndex the following day, then return to remaining LangChain topics and broader retrieval subjects. Text-to-SQL and multimodal work were deferred. The instructor said multimodal retrieval would need to handle OCR and document layout, modality-specific embeddings or retrieval, reranking, and metadata that identifies the content type. He anticipated GPU resources for some of that work, but this session did not demonstrate a multimodal pipeline.</p>
+<p>Later modules were described as including fine-tuning and deployment-related material. The instructor connected one project idea with fine-tuning and another with distillation or small language models. Scaling laws, including Kaplan- and Chinchilla-style discussions, were also mentioned. The class did not teach these methods or settle the project specifications.</p>
+<h2 id="framework-and-tooling-perspective">Framework and tooling perspective<a class="headerlink" href="#framework-and-tooling-perspective" title="Permanent link">&para;</a></h2>
+<p>The instructor said he personally prefers LlamaIndex for some advanced data ingestion, parsing, query-engine, and response-synthesis workflows. He also emphasized that many concepts overlap with LangChain and that syntax and ecosystem conventions account for much of the practical difference. He did not offer a controlled feature-by-feature comparison or claim that one framework is always superior.</p>
+<p>He expressed a personal preference for PydanticAI over LangGraph for some agent tasks, describing it as requiring fewer lines in his experience. This was an opinion, not a benchmark. He also mentioned Langfuse as an option for teams wanting a self-hosted alternative to a hosted observability service. The decision should depend on hosting, integrations, team familiarity, and operational needs.</p>
+<p>For a straightforward LLM-as-judge call, the instructor said a separate orchestration framework is not required: a provider SDK call and ordinary application logic can be enough. More complex evaluation pipelines may still benefit from a framework, batching, and experiment tracking.</p>
+<h2 id="practical-engineering-notes-from-the-discussion">Practical engineering notes from the discussion<a class="headerlink" href="#practical-engineering-notes-from-the-discussion" title="Permanent link">&para;</a></h2>
+<h3 id="selecting-a-vector-database">Selecting a vector database<a class="headerlink" href="#selecting-a-vector-database" title="Permanent link">&para;</a></h3>
+<p>In response to a question about enterprise vector-database selection, the instructor recommended first deciding whether the deployment should be managed or self-hosted. Then compare the requirements that matter to the workload: existing database stack, scale, filtering, sparse and dense vectors, hybrid search, geospatial data, operations, and cost. He named Milvus/Zilliz and Qdrant as personal favorites and mentioned pgvector when an organization already relies on PostgreSQL. These were his preferences based on experience, not a comparative benchmark or procurement recommendation.</p>
+<h3 id="choosing-embedding-dimensions">Choosing embedding dimensions<a class="headerlink" href="#choosing-embedding-dimensions" title="Permanent link">&para;</a></h3>
+<p>The discussion distinguished model choice from vector dimensionality. A model’s output dimension affects vector storage and similarity-search work; the quality and behavior of a given dimension depend on the model and any supported dimensionality-reduction method. The instructor favored models with Matryoshka Representation Learning (MRL) support because they can expose shorter vectors for a storage/quality trade-off. He suggested testing a few dimensions against representative queries and the actual corpus rather than selecting a dimension by convention.</p>
+<p>An embedding dimension is the number of values in each vector. It is not the number of tokens in a text chunk. A chunk is embedded into one vector of the model’s configured output dimension. For token-billed embedding APIs, the amount of input text still affects usage cost, so chunking and embedding cost are related through the number of input tokens and number of chunks, even though they are different parameters. OpenAI documents configurable output dimensions for its third-generation embedding models and token-based input billing: <a href="https://platform.openai.com/docs/guides/embeddings">Embeddings guide</a>.</p>
+<h3 id="attention-kv-cache-and-flashattention">Attention, KV cache, and FlashAttention<a class="headerlink" href="#attention-kv-cache-and-flashattention" title="Permanent link">&para;</a></h3>
+<p>Sivasai asked about multi-head latent attention (MLA), rotary positional embeddings (RoPE), and how such ideas fit together in an implementation. The instructor said the course would cover selected fundamentals rather than reproducing a full production model implementation. The complete combination depends on the architecture and model code; this discussion did not provide a working implementation.</p>
+<p>The instructor separated FlashAttention from attention architecture choices such as grouped-query attention (GQA) or MLA. FlashAttention is an IO-aware exact-attention algorithm/kernel that reduces data movement between GPU memory levels; GQA and MLA describe attention/KV representation choices. They address related performance constraints but are not interchangeable features. The instructor noted that modern PyTorch scaled-dot-product attention can select optimized backends where supported, while installing specialized CUDA kernels can introduce device, version, and compatibility requirements. See the primary <a href="https://arxiv.org/abs/2205.14135">FlashAttention paper</a> and <a href="https://pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html">PyTorch scaled-dot-product attention documentation</a>.</p>
+<h3 id="metadata-filtering-and-duplicate-detection">Metadata, filtering, and duplicate detection<a class="headerlink" href="#metadata-filtering-and-duplicate-detection" title="Permanent link">&para;</a></h3>
+<p>The discussion treated metadata as useful for narrowing candidate documents and recording provenance. If many records share a value, combine filters or use structured/nested filters where the vector store supports them; a metadata field is not guaranteed to uniquely identify a document. Metadata filtering is a retrieval constraint, not a substitute for a content-based relevance signal.</p>
+<p>For duplicate detection, the instructor suggested computing a stable fingerprint such as SHA-256 and storing it in a durable registry or database such as PostgreSQL or Redis. A file hash catches byte-identical files; if semantically identical documents can have different formatting, a normalized-content or chunk-level strategy may also be needed. The class did not build or test this approach.</p>
+<p>The instructor described a stored vector record as having distinct logical parts: the embedding vector, source text or content, and metadata. Keeping the original text available can help with tracing and display, but the exact payload design depends on the vector database and application. Not every backend has the same field layout or automatically stores text.</p>
+<h3 id="mcp-and-application-data">MCP and application data<a class="headerlink" href="#mcp-and-application-data" title="Permanent link">&para;</a></h3>
+<p>In response to a question about integrating an “Open Knowledge Format” (OKF) with MCP, the instructor separated the data/retrieval layer from the tool/API layer. An MCP server can expose an application’s existing APIs as tools; MCP does not itself define a special OKF ingestion or retrieval integration. A team could build a server that wraps its own APIs, then add an MCP interface if there is a use case. The instructor said OKF had been tried on smaller material but had not been validated at very large scale, and it was not a committed syllabus topic.</p>
+<h2 id="live-qa-highlights">Live Q&amp;A Highlights<a class="headerlink" href="#live-qa-highlights" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Question / topic</th>
+<th>Key answer and follow-up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aiswarya — vector DB and dimensions</td>
+<td>Enterprise database choice; 384 vs. 1,536 embedding dimensions?<br>Decide hosted/self-managed, then compare stack, hybrid/sparse-dense retrieval, filtering, geospatial needs, scale, and operations. Milvus/Zilliz, Qdrant, and pgvector were personal suggestions. Benchmark supported dimensions for quality/storage/latency; no universal result.</td>
+</tr>
+<tr>
+<td>Sivasai Bhavanasi — MLA, RoPE, KV cache</td>
+<td>How do attention methods fit together?<br>Course covers selected concepts, not a full model implementation. FlashAttention is an IO/kernel technique; GQA/MLA are architectural choices. SDPA may select optimized backends; specialized CUDA kernels have compatibility needs. No code was provided.</td>
+</tr>
+<tr>
+<td>Gaurav Garg — framework choice, voice agents</td>
+<td>LangGraph vs. LlamaIndex? Are voice agents in scope?<br>No universal framework comparison; instructor shared personal preferences for LlamaIndex in some data/query work and PydanticAI for some agents. LiveKit-style voice agents were outside the syllabus.</td>
+</tr>
+<tr>
+<td>LLM-as-a-judge</td>
+<td>Is a framework required?<br>A basic judge call can use provider SDK plus application code; frameworks are optional for complex orchestration/evaluation.</td>
+</tr>
+<tr>
+<td>Sampath Kumar — RAG memory</td>
+<td>How should memory fit custom RAG?<br>Captions do not preserve a reliable answer; no implementation was demonstrated. Unresolved.</td>
+</tr>
+<tr>
+<td>Debajyoti Mukhopadhyay — GPU/CUDA</td>
+<td>What if students lack GPUs?<br>Use cloud GPU instances as needed; no GPU purchase required. Apple Silicon support differs from CUDA; parity was not promised.</td>
+</tr>
+<tr>
+<td>Rahul Chouhan — inference/quantization</td>
+<td>When are inference engines and formats covered?<br>Later, after fine-tuning; no serving stack was taught here.</td>
+</tr>
+<tr>
+<td>V23C3 — medical super-resolution</td>
+<td>What method to use?<br>SRGAN/ESRGAN and diffusion were mentioned as context, not as validated medical advice. Instructor asked for project details.</td>
+</tr>
+<tr>
+<td>Anunay — OKF scale</td>
+<td>Is OKF in syllabus and proven at scale?<br>Small-document use was mentioned; very large scale was not established and OKF was not a committed syllabus topic.</td>
+</tr>
+<tr>
+<td>Rajeswari — metadata/MCP</td>
+<td>Does metadata improve chunking; how does OKF relate to MCP?<br>Metadata helps filtering/provenance, not chunk boundaries. MCP exposes APIs/tools; no built-in OKF integration identified.</td>
+</tr>
+<tr>
+<td>Gaurav Garg — duplicate data</td>
+<td>Can metadata repeat; how to deduplicate?<br>Shared metadata is normal; combine filters. A content fingerprint in persistent storage (Postgres/Redis) was suggested, not implemented.</td>
+</tr>
+<tr>
+<td>Prana — vector storage</td>
+<td>What is stored with a vector?<br>Vector, text, and metadata are logically distinct; payload schema depends on backend. Retain source text when useful for traceability.</td>
+</tr>
+<tr>
+<td>Sridhar K — class resources</td>
+<td>Are handwritten notes available?<br>Instructor would check with operations. Only transcript was listed; no matching PDF/notebook was available.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="detailed-answers-and-follow-ups">Detailed answers and follow-ups<a class="headerlink" href="#detailed-answers-and-follow-ups" title="Permanent link">&para;</a></h3>
+<h3 id="how-should-a-team-choose-a-vector-database">How should a team choose a vector database?<a class="headerlink" href="#how-should-a-team-choose-a-vector-database" title="Permanent link">&para;</a></h3>
+<p><strong>Aiswarya</strong> asked about choosing a vector database for an enterprise project. The instructor’s sequence was to decide hosted versus self-managed first, then compare required features and the existing stack. He cited support for hybrid and sparse/dense retrieval, filtering, geospatial data, and operational needs. His own preferences were Milvus/Zilliz and Qdrant, with pgvector worth considering when PostgreSQL is already central. No benchmark or universal ranking was provided.</p>
+<h3 id="what-embedding-dimension-should-we-use">What embedding dimension should we use?<a class="headerlink" href="#what-embedding-dimension-should-we-use" title="Permanent link">&para;</a></h3>
+<p><strong>Aiswarya</strong> also asked about dimensions such as 384 versus 1,536. The instructor recommended considering MRL-capable models and benchmarking multiple output sizes against quality, storage, and performance needs. He spoke of dimensions around 768, 1,024, 1,536, or larger as possible choices, but the answer depends on the selected model and its supported dimensions. The session supplied no evaluation results.</p>
+<h3 id="how-do-mla-rope-and-kv-cache-techniques-fit-together">How do MLA, RoPE, and KV-cache techniques fit together?<a class="headerlink" href="#how-do-mla-rope-and-kv-cache-techniques-fit-together" title="Permanent link">&para;</a></h3>
+<p><strong>Sivasai Bhavanasi</strong> asked about implementing MLA with RoPE and other attention pieces. The instructor said the course would cover the essential ideas but would not recreate a full model’s internal implementation. A small illustrative snippet might be shared separately; no complete code was delivered during this class. He also separated FlashAttention as a kernel/IO technique from GQA or MLA as architectural choices. He noted that PyTorch SDPA may select a suitable backend automatically, while specialized FlashAttention installation can require compatible CUDA and hardware.</p>
+<h3 id="which-framework-should-i-use-and-are-voice-agents-included">Which framework should I use, and are voice agents included?<a class="headerlink" href="#which-framework-should-i-use-and-are-voice-agents-included" title="Permanent link">&para;</a></h3>
+<p><strong>Gaurav Garg</strong> asked about the industry choice between LangGraph and LlamaIndex. The instructor declined to make a definitive comparison, saying the concepts overlap while the ecosystems and syntax differ. He shared personal preferences for LlamaIndex for some data/query tasks and PydanticAI for some agent workflows. He said voice-agent systems such as LiveKit were outside the current syllabus; text-to-speech might be mentioned, but no voice-agent implementation was promised.</p>
+<h3 id="do-i-need-an-orchestration-framework-for-llm-as-a-judge">Do I need an orchestration framework for LLM-as-a-judge?<a class="headerlink" href="#do-i-need-an-orchestration-framework-for-llm-as-a-judge" title="Permanent link">&para;</a></h3>
+<p>The instructor answered that a simple evaluation call can be made directly with the model provider’s SDK and application code. A framework is optional for orchestration, batching, or experiment management rather than a prerequisite for the basic judge call.</p>
+<h3 id="what-is-the-status-of-multimodal-rag">What is the status of multimodal RAG?<a class="headerlink" href="#what-is-the-status-of-multimodal-rag" title="Permanent link">&para;</a></h3>
+<p>The instructor said multimodal work was planned for later, after the upcoming LlamaIndex material. He outlined OCR and layout parsing, modality-specific embeddings/retrieval, reranking, and metadata. He expected GPU-backed work to be relevant, but the session did not provide code or a delivery date.</p>
+<h3 id="how-should-memory-be-added-to-a-custom-rag-application">How should memory be added to a custom RAG application?<a class="headerlink" href="#how-should-memory-be-added-to-a-custom-rag-application" title="Permanent link">&para;</a></h3>
+<p><strong>Sampath Kumar</strong> asked a question about memory in a custom RAG setup. The captioned exchange is garbled and does not preserve a concrete implementation answer. The class moved from the scheduled discussion to open questions, but no reliable design or code can be reconstructed from this transcript. This remains a follow-up question rather than an answer to infer.</p>
+<h3 id="how-will-students-use-gpus-and-cuda">How will students use GPUs and CUDA?<a class="headerlink" href="#how-will-students-use-gpus-and-cuda" title="Permanent link">&para;</a></h3>
+<p><strong>Debajyoti Mukhopadhyay</strong> asked why GPU/CUDA material matters if learners do not own GPUs. The instructor clarified that the course could use cloud GPU instances and setup instructions rather than requiring students to buy a GPU. For Apple Silicon, local acceleration and available software backends differ from CUDA; the class did not establish that every example would work identically on every Mac.</p>
+<h3 id="when-will-inference-engines-quantization-and-deployment-be-covered">When will inference engines, quantization, and deployment be covered?<a class="headerlink" href="#when-will-inference-engines-quantization-and-deployment-be-covered" title="Permanent link">&para;</a></h3>
+<p><strong>Rahul Chouhan</strong> asked about inference engines and quantization. The instructor placed deployment and model-format details later in the course, after the fine-tuning material. He did not enumerate or teach a particular serving stack in this session. Course-community access questions were administrative follow-ups.</p>
+<h3 id="can-the-course-recommend-a-path-for-medical-image-super-resolution">Can the course recommend a path for medical-image super-resolution?<a class="headerlink" href="#can-the-course-recommend-a-path-for-medical-image-super-resolution" title="Permanent link">&para;</a></h3>
+<p><strong>V23C3</strong> asked about super-resolution for medical images. The instructor mentioned his past work with SRGAN/ESRGAN and said diffusion methods are another research direction, but he did not prescribe a validated medical workflow. He requested that the student send project details for a more useful follow-up. No clinical or technical recommendation was settled in the class.</p>
+<h3 id="is-okf-part-of-the-syllabus-and-does-it-scale">Is OKF part of the syllabus, and does it scale?<a class="headerlink" href="#is-okf-part-of-the-syllabus-and-does-it-scale" title="Permanent link">&para;</a></h3>
+<p><strong>Anunay</strong> asked about Open Knowledge Format for RAG. The instructor said he had tested it on smaller documents but had not established its behavior at billions-of-record scale; he did not commit it to the syllabus. Scaling requires workload-specific experiments.</p>
+<h3 id="how-does-metadata-relate-to-chunking-and-can-okf-be-exposed-through-mcp">How does metadata relate to chunking, and can OKF be exposed through MCP?<a class="headerlink" href="#how-does-metadata-relate-to-chunking-and-can-okf-be-exposed-through-mcp" title="Permanent link">&para;</a></h3>
+<p><strong>Rajeswari</strong> asked whether metadata improves chunking and about connecting OKF to MCP. The instructor clarified that metadata primarily helps filter/search and carry context; it does not automatically make chunk boundaries more accurate. MCP is an API/tool interface, so an application could expose its own OKF-related API through a custom server, but the session did not identify a built-in integration.</p>
+<h3 id="can-documents-share-metadata-values-how-do-i-deduplicate-them">Can documents share metadata values? How do I deduplicate them?<a class="headerlink" href="#can-documents-share-metadata-values-how-do-i-deduplicate-them" title="Permanent link">&para;</a></h3>
+<p><strong>Gaurav Garg</strong> followed up that different documents may have identical metadata. The instructor agreed and suggested combining filters when necessary. For duplicate detection, he proposed content fingerprints (for example, a SHA-256 hash) stored in a separate durable system such as Postgres or Redis. This was a design suggestion, not a demonstrated implementation.</p>
+<h3 id="what-does-a-vector-record-contain">What does a vector record contain?<a class="headerlink" href="#what-does-a-vector-record-contain" title="Permanent link">&para;</a></h3>
+<p><strong>Prana</strong> asked how metadata is stored. The instructor described vector, text/content, and metadata as separate logical parts of a record and suggested retaining source text in the stored payload when useful for inspection or retrieval. The precise schema is backend-dependent.</p>
+<h3 id="what-about-handwritten-notes-and-other-class-resources">What about handwritten notes and other class resources?<a class="headerlink" href="#what-about-handwritten-notes-and-other-class-resources" title="Permanent link">&para;</a></h3>
+<p><strong>Sridhar K</strong> asked about handwritten notes/resources; the instructor said he would check with the operations team. The course listing for this class exposed the transcript only. No PDF, notebook, or code supplement was available to verify or include.</p>
+<h2 id="key-pointers-to-remember">Key Pointers to Remember<a class="headerlink" href="#key-pointers-to-remember" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The next announced class begins LlamaIndex; the instructor expected several sessions for that module.</li>
+<li>Treat the remaining curriculum sequence as tentative. Text-to-SQL, multimodal RAG, retrieval improvements, fine-tuning, and deployment were planned for later.</li>
+<li>Select vector stores and embedding dimensions by workload requirements and measured trade-offs.</li>
+<li>Keep retrieval architecture, model architecture, attention kernels, and tool/API interfaces conceptually distinct.</li>
+<li>This recording is a discussion record, not a technical implementation lesson. It contains no supplied code artifact.</li>
+</ul>
+<h2 id="action-items-after-class-29">Action Items After Class 29<a class="headerlink" href="#action-items-after-class-29" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Join the announced LlamaIndex session and follow the course sequence as published.</li>
+<li>Compare vector-store features and embedding dimensions against a concrete workload before choosing.</li>
+<li>Keep roadmap statements tentative until a class or resource is released.</li>
+<li>Follow up with project details for unresolved RAG-memory or medical-imaging questions.</li>
+</ul>
+<h2 id="source-and-scope-notes">Source and scope notes<a class="headerlink" href="#source-and-scope-notes" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Course recording identity:</strong> “14 Nov - General Discussion” (2026-11-14), 53:58.</li>
+<li><strong>Transcript:</strong> course recording transcript; cleaned transcript: 9,093 words across 478 speaker turns.</li>
+<li><strong>Course resources:</strong> transcript only in the listing. No matching instructor PDF or notebook was supplied. The instructor mentioned possible follow-up snippets and operations-team materials but did not provide them in this recording.</li>
+<li><strong>Technical references checked:</strong> <a href="https://arxiv.org/abs/2205.14135">FlashAttention paper</a>, <a href="https://pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html">PyTorch SDPA API</a>, and <a href="https://platform.openai.com/docs/guides/embeddings">OpenAI embeddings guide</a>.</li>
+<li><strong>Draft length target:</strong> approximately 2,800–3,400 words; preserve the unresolved memory question as unresolved if shortening.</li>
+</ul>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="Class_28_LangGraph_Workflows_Notes.html" class="btn btn-neutral float-left" title="28 · LangGraph workflows"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="Class_30_LlamaIndex_Foundations_Notes.html" class="btn btn-neutral float-right" title="30 · LlamaIndex foundations">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/builtbyankit/production-ai-engineering-notes" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
+        </span>
+    
+    
+      <span><a href="Class_28_LangGraph_Workflows_Notes.html" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="Class_30_LlamaIndex_Foundations_Notes.html" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = ".";</script>
+    <script src="js/theme_extra.js"></script>
+    <script src="js/theme.js"></script>
+      <script src="assets/vendor/katex/katex.min.js"></script>
+      <script src="assets/vendor/mermaid/mermaid.min.js"></script>
+      <script src="javascripts/render.js"></script>
+      <script src="search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://builtbyankit.github.io/production-ai-engineering-notes/Class_32_LlamaIndex_Reranking_and_RAG_Evaluation_Notes.html" />
+      <link rel="shortcut icon" href="img/favicon.ico" />
+    <title>32 · Reranking and RAG evaluation - Production AI Engineering Notes</title>
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/theme_extra.css" />
+        <link href="assets/vendor/katex/katex.min.css" rel="stylesheet" />
+        <link href="stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "32 \u00b7 Reranking and RAG evaluation";
+        var mkdocs_page_input_path = "Class_32_LlamaIndex_Reranking_and_RAG_Evaluation_Notes.md";
+        var mkdocs_page_url = "/production-ai-engineering-notes/Class_32_LlamaIndex_Reranking_and_RAG_Evaluation_Notes.html";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+    <![endif]--> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="index.html" class="icon icon-home"> Production AI Engineering Notes
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="./search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="index.html">Course overview</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Foundations</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_01_Induction_and_Course_Roadmap_Notes.html">01 · Induction and course roadmap</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_02_Software_Setup_Notes.html">02 · Software setup</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_03_PyTorch_Fundamentals_Notes.html">03 · PyTorch fundamentals</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Transformers</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_04_Transformers_101_Part_1_Notes.html">04 · Transformers 101, part 1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_05_Transformers_101_Part_2_Notes.html">05 · Transformers 101, part 2</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_06_Multi_Head_Attention_Notes.html">06 · Multi-head attention</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_07_Transformer_Architecture_Notes.html">07 · Transformer architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_08_Annotated_Transformer_Implementation_Notes.html">08 · Transformer implementation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_09_Transformer_Training_Notes.html">09 · Transformer training</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_10_Transformer_Training_and_Inference_Notes.html">10 · Training and inference</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Tokenization</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_11_Tokenization_Foundations_Notes.html">11 · Tokenization foundations</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_12_Subword_Tokenization_Notes.html">12 · Subword tokenization</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_13_Custom_Domain_Tokenization_Notes.html">13 · Custom domain tokenization</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_14_Offset_Mapping_and_Prompting_Notes.html">14 · Offset mapping and prompting</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Prompting and structure</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_15_Prompt_Engineering_Notes.html">15 · Prompt engineering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_16_Structured_Generation_Notes.html">16 · Structured generation</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">DSPy</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_17_DSPy_Part_1_Notes.html">17 · DSPy, part 1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_18_DSPy_Part_2_Notes.html">18 · DSPy, part 2</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Fine-tuning and inference</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_19_Fine_Tuning_Transformer_Architectures_Notes.html">19 · Fine-tuning architectures</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_20_KV_Cache_Notes.html">20 · KV cache</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_21_Attention_Variants_Notes.html">21 · Attention variants</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_22_MLA_and_RoPE_Notes.html">22 · MLA and RoPE</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_23_FlashAttention_and_PyTorch_SDPA_Notes.html">23 · FlashAttention and SDPA</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Model scaling</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_24_LLM_Scaling_Laws_Notes.html">24 · Scaling laws</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">RAG and agents</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="Class_25_AI_Application_Engineering_and_RAG_Foundations_Notes.html">25 · Application engineering and RAG</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_26_LangChain_RAG_HR_Assistant_Notes.html">26 · LangChain HR assistant</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_27_LangGraph_Foundations_Notes.html">27 · LangGraph foundations</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_28_LangGraph_Workflows_Notes.html">28 · LangGraph workflows</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_29_General_Discussion_Notes.html">29 · General discussion</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_30_LlamaIndex_Foundations_Notes.html">30 · LlamaIndex foundations</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_31_LlamaIndex_Hybrid_Retrieval_and_Fusion_Notes.html">31 · Hybrid retrieval and fusion</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">32 · Reranking and RAG evaluation</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#quick-updates">Quick Updates</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#session-map">Session map</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#reranking">Reranking</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#bi-encoder-versus-cross-encoder">Bi-encoder versus cross-encoder</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#models-and-approaches-discussed">Models and approaches discussed</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#what-reranking-can-and-cannot-fix">What reranking can and cannot fix</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#rag-evaluation-six-metrics">RAG evaluation: six metrics</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#1-faithfulness">1. Faithfulness</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#2-response-relevancy">2. Response relevancy</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#3-context-precision">3. Context precision</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#4-context-recall">4. Context recall</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#5-context-entity-recall">5. Context entity recall</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#6-noise-sensitivity">6. Noise sensitivity</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#a-useful-grouping">A useful grouping</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#building-a-production-evaluation-loop">Building a production evaluation loop</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#live-qa-highlights">Live Q&amp;A Highlights</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#detailed-discussion">Detailed discussion</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#can-the-reranker-follow-a-hybrid-retriever">Can the reranker follow a hybrid retriever?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#why-use-an-api-versus-a-local-model">Why use an API versus a local model?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#what-does-a-cross-encoder-receive">What does a cross-encoder receive?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#can-a-custom-reranker-help-a-niche-domain">Can a custom reranker help a niche domain?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#is-answer-relevancy-the-same-as-factual-correctness">Is answer relevancy the same as factual correctness?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#do-all-metrics-need-a-reference-answer">Do all metrics need a reference answer?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#what-caused-differences-between-manual-and-ragas-scores">What caused differences between manual and RAGAS scores?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#how-should-huge-corpora-and-off-topic-questions-be-evaluated">How should huge corpora and off-topic questions be evaluated?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#what-production-advice-came-from-the-closing-discussion">What production advice came from the closing discussion?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#what-did-the-instructor-clarify-about-the-previous-classs-score-fusion">What did the instructor clarify about the previous class’s score fusion?</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#whats-next">What's Next</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#key-pointers-to-remember">Key Pointers to Remember</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#action-items-after-class-32">Action Items After Class 32</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#sources-and-provenance">Sources and provenance</a>
+    </li>
+    </ul>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="Course_Quick_Revision.html">Quick revision</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="downloads.html">Downloads</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Production AI Engineering Notes</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="index.html" class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">RAG and agents</li>
+      <li class="breadcrumb-item active">32 · Reranking and RAG evaluation</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="class-32-llamaindex-reranking-and-rag-evaluation">Class 32: LlamaIndex - Reranking and RAG Evaluation<a class="headerlink" href="#class-32-llamaindex-reranking-and-rag-evaluation" title="Permanent link">&para;</a></h1>
+<p><strong>Date:</strong> 22 November 2026<br>
+<strong>Instructor:</strong> Paul<br>
+<strong>Recording:</strong> <a href="https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b036e4f677b28541f906865">Watch Class 32</a><br>
+<strong>Duration:</strong> 3 hr 43 min 26 sec<br>
+<strong>Scope:</strong> Two-stage retrieval with cross-encoder reranking; model/API examples; six RAG evaluation metrics; and production evaluation and monitoring practices.</p>
+<h2 id="quick-updates">Quick Updates<a class="headerlink" href="#quick-updates" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Covered reranking after initial candidate retrieval and the latency/quality tradeoff.</li>
+<li>Compared cross-encoder and bi-encoder roles and discussed Jina, BGE, Cohere, MiniLM, and LLM-based approaches.</li>
+<li>Introduced six RAGAS-style metrics across retrieval, generation, and end-to-end behavior.</li>
+<li>Closed with production evaluation, data preparation, monitoring, modality routing, and scale considerations.</li>
+</ul>
+<h2 id="session-map">Session map<a class="headerlink" href="#session-map" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart LR
+  Q[Query] --&gt; R[Retriever: dense / sparse / hybrid]
+  R --&gt; C[Candidate chunks]
+  C --&gt; X[Cross-encoder reranker]
+  X --&gt; K[Top relevant context]
+  K --&gt; L[Generator]
+  L --&gt; A[Answer]
+  C --&gt; E[Retrieval evaluation]
+  A --&gt; E2[Generation / end-to-end evaluation]</code></pre>
+<p>Retrieval is typically the broad candidate-generation stage; reranking is a more expensive second stage that reorders a smaller candidate set using the query and each candidate together. Evaluation then asks separate questions about retrieval coverage, ordering, and whether the generated answer is supported and relevant. Neither adding a reranker nor choosing a single metric guarantees answer quality; measure the behavior on a representative dataset.</p>
+<h2 id="reranking">Reranking<a class="headerlink" href="#reranking" title="Permanent link">&para;</a></h2>
+<h3 id="bi-encoder-versus-cross-encoder">Bi-encoder versus cross-encoder<a class="headerlink" href="#bi-encoder-versus-cross-encoder" title="Permanent link">&para;</a></h3>
+<p>A bi-encoder independently embeds the query and documents, enabling the document vectors to be computed in advance and searched efficiently. A cross-encoder jointly processes a query-document pair (or a candidate list, for listwise methods) and predicts relevance. Joint interaction can produce a better ordering for the candidates it sees, but per-query scoring costs more than vector lookup. A practical design therefore retrieves a manageable top-N set first and reranks that set, instead of applying a cross-encoder to the entire corpus.</p>
+<p>Rerank scores are relevance signals for ordering, not calibrated probabilities unless a model explicitly documents such calibration. Keep original document IDs and metadata attached as candidates move through stages. Select the final top-K with a measured latency/context-size tradeoff.</p>
+<h3 id="models-and-approaches-discussed">Models and approaches discussed<a class="headerlink" href="#models-and-approaches-discussed" title="Permanent link">&para;</a></h3>
+<p>The instructor compared an LLM with structured output, Hugging Face cross-encoder models (including MiniLM), Jina reranker v3, BGE rerankers, Cohere’s API, and Qwen-based models. He recommended lighter models and named Jina/BGE from his own experience; treat this as an instructor preference, not a benchmark conclusion. For each candidate, compare relevance quality, latency, throughput, license, language/domain coverage, hosting constraints, and cost on the task’s own data.</p>
+<p>The course resource for Jina is its model card. The card identifies <code>jina-reranker-v3</code> as a multilingual listwise reranker, based on Qwen3-0.6B, with a 0.6B parameter count and a reported maximum of 64 candidate documents in a 131K-token context. These are vendor-reported specifications and benchmark results, not guarantees of application performance. The current card points new projects toward v3.5, a fact that changes over time; the lesson itself demonstrated v3. Do not silently replace the historical class example with the newer successor.</p>
+<p>The model card’s API usage shape is query plus a list of candidate documents, returning relevance scores and original input indices. A local example calls <code>model.rerank(query, documents, top_n=...)</code>. The Hugging Face page requires <code>trust_remote_code=True</code> for this model; review and pin remote model code before executing in a controlled environment. The API example uses a placeholder key only; no credentials from the live demo are reproduced here.</p>
+<h3 id="what-reranking-can-and-cannot-fix">What reranking can and cannot fix<a class="headerlink" href="#what-reranking-can-and-cannot-fix" title="Permanent link">&para;</a></h3>
+<p>The instructor’s example about “capital of France” showed that retrieval can return keyword-overlapping chunks that do not contain the answer. A reranker may demote such chunks if the evidence is clear, but it cannot recover the right answer if the retriever never returned a useful candidate. Poor parsing, chunk boundaries, and metadata can impose a hard ceiling on retrieval quality. Improve the source extraction and chunking before treating reranking as a cure-all.</p>
+<p>Reranking after hybrid retrieval is valid: fuse dense and sparse candidates first, then score the union. Remove duplicate chunks and preserve provenance before passing candidates to the reranker. Reranking can increase latency and API/GPU cost; evaluate the gains and define a fallback/timeout policy if used on a critical path.</p>
+<p>The class also discussed custom retrievers and contextual compression. LangChain examples shown in the lesson are version-sensitive; use current library documentation before copying an older <code>BaseRetriever</code> or “classic” compression API. A custom domain reranker may be useful where current models fail on specialized terminology or language, but it requires suitable labeled pairs/listwise examples, a reliable evaluation set, and maintenance as the corpus changes.</p>
+<h2 id="rag-evaluation-six-metrics">RAG evaluation: six metrics<a class="headerlink" href="#rag-evaluation-six-metrics" title="Permanent link">&para;</a></h2>
+<p>The instructor demonstrated manual calculations beside a RAGAS run. The figures below are teaching examples from one small sample, not expected production scores. LLM-as-judge and embedding-based metrics can vary with evaluator model, prompts, version, and data. Pin tool versions and inspect individual examples rather than relying on a single aggregate.</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Main question</th>
+<th>Typical direction</th>
+<th>Reference requirement / caveat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Faithfulness</td>
+<td>Are response claims supported by the retrieved context?</td>
+<td>Higher is usually better</td>
+<td>Uses response and retrieved contexts; judge may decompose answer into claims.</td>
+</tr>
+<tr>
+<td>Response relevancy</td>
+<td>Does the response address the user query?</td>
+<td>Higher is usually better</td>
+<td>The lesson generated hypothetical questions from the answer and compared embeddings; this is not factual correctness.</td>
+</tr>
+<tr>
+<td>Context precision</td>
+<td>Are relevant retrieved items ranked near the top?</td>
+<td>Higher is usually better</td>
+<td>Relevance labels/judgments are needed; exact formula is metric/version-specific.</td>
+</tr>
+<tr>
+<td>Context recall</td>
+<td>Does retrieved context contain the information needed by the reference answer?</td>
+<td>Higher is usually better</td>
+<td>Requires a reference answer/claims in the variant used.</td>
+</tr>
+<tr>
+<td>Context entities recall</td>
+<td>Are reference-answer entities present in retrieved context?</td>
+<td>Higher is usually better</td>
+<td>Entity extraction can vary, and matching alone does not establish factual support.</td>
+</tr>
+<tr>
+<td>Noise sensitivity</td>
+<td>Does irrelevant context lead the system to make incorrect claims?</td>
+<td>Lower is better</td>
+<td>Sensitive to evaluator definitions and answer/reference setup.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1-faithfulness">1. Faithfulness<a class="headerlink" href="#1-faithfulness" title="Permanent link">&para;</a></h3>
+<p>The lesson decomposed a generated response into claims and checked whether context supported them. Its simple example scored 0.5; the RAGAS demonstration also returned 0.5. Interpret faithfulness as support relative to the provided context, not as a guarantee that the context itself is correct or complete. A faithful response can still be wrong if the source corpus is wrong.</p>
+<h3 id="2-response-relevancy">2. Response relevancy<a class="headerlink" href="#2-response-relevancy" title="Permanent link">&para;</a></h3>
+<p>The instructor generated three possible questions from an answer, embedded those questions and the original user query, and averaged cosine similarity. The illustrative manual score was about 0.88, while the RAGAS run showed about 0.93. This measures topical alignment, not truth, completeness, or user satisfaction. A fluent answer that is on-topic but unsupported can score well here and poorly on faithfulness.</p>
+<h3 id="3-context-precision">3. Context precision<a class="headerlink" href="#3-context-precision" title="Permanent link">&para;</a></h3>
+<p>Context precision concerns the ordering and relevance of retrieved chunks: useful chunks should appear early, while irrelevant chunks should not crowd the top ranks. The lecture used an Eiffel Tower example, with a well-ordered list at 1 and a poorer ordering around 0.42. The class’s formula was a pedagogical average-precision sketch; RAGAS metric definitions can vary by implementation/version and whether reference labels or an LLM judge are used. Consult the current metric documentation rather than copying a simplified formula into production evaluation.</p>
+<h3 id="4-context-recall">4. Context recall<a class="headerlink" href="#4-context-recall" title="Permanent link">&para;</a></h3>
+<p>Context recall compares information needed by the reference answer with information present in the retrieved contexts. The class example found two of three reference claims and returned approximately 0.67. High recall can coexist with low precision: a large context may contain the answer plus much irrelevant material.</p>
+<h3 id="5-context-entity-recall">5. Context entity recall<a class="headerlink" href="#5-context-entity-recall" title="Permanent link">&para;</a></h3>
+<p>This variant extracts named entities from the reference answer and context and measures coverage. The instructor’s example missed a date/entity and produced about 0.67 manually; RAGAS reported 0.25, illustrating how entity extraction and matching decisions can change results. Treat it as a diagnostic for entity-heavy tasks, not a universal proxy for retrieval quality.</p>
+<h3 id="6-noise-sensitivity">6. Noise sensitivity<a class="headerlink" href="#6-noise-sensitivity" title="Permanent link">&para;</a></h3>
+<p>Noise sensitivity asks whether irrelevant retrieved context is associated with incorrect response claims; lower values indicate less susceptibility under the metric’s definition. The lesson example was about 0.33 manually and in RAGAS. Candidate mitigations discussed included better chunking, reranking, metadata filters, relevance thresholds, and query transformation. The instructor favored these over simply shrinking top-K, but this is an empirical tradeoff: too-small K can reduce recall. Evaluate both missed evidence and noise.</p>
+<h3 id="a-useful-grouping">A useful grouping<a class="headerlink" href="#a-useful-grouping" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Generation-focused:</strong> faithfulness and response relevancy.</li>
+<li><strong>Retrieval-focused:</strong> context precision, context recall, and context entity recall.</li>
+<li><strong>Interaction/end-to-end concern:</strong> noise sensitivity.</li>
+</ul>
+<p>These categories are a practical teaching aid, not mutually exclusive system boundaries. Metric input requirements differ by implementation. Build an evaluation set with query, answer, retrieved contexts, and reference data where needed; identify missing labels explicitly rather than filling them with guesses.</p>
+<h2 id="building-a-production-evaluation-loop">Building a production evaluation loop<a class="headerlink" href="#building-a-production-evaluation-loop" title="Permanent link">&para;</a></h2>
+<p>The instructor recommended evaluating batches and maintaining feedback/observability rather than treating every online answer as a hand-judged experiment. A useful loop is:</p>
+<ol>
+<li>Sample representative queries, including common, difficult, multilingual, and out-of-scope cases.</li>
+<li>Save retrieved candidates, their ranks, the final context, answer, versions, and latency metadata with appropriate privacy controls.</li>
+<li>Score retrieval and generation separately using multiple metrics and human review on a smaller calibration set.</li>
+<li>Compare changes against a stable baseline; inspect regressions by query class and document type.</li>
+<li>Set task-specific thresholds and alert on drift, missing sources, or latency/cost changes.</li>
+<li>Use user feedback as evidence to prioritize review, not as a direct unfiltered training label.</li>
+</ol>
+<p>The instructor’s architecture advice emphasized source classification and parsing, chunk/metadata design, modality-appropriate embeddings, separate handling where data types require it, and a reranking stage. He described investing substantial early effort in parsing heterogeneous enterprise data, and raised the cost of multimodal GPU processing and the possibility of using serverless GPU capacity for intermittent workloads. These are practical experience-based recommendations; profile the actual workload and security constraints before adopting them.</p>
+<p>One Q&amp;A concerned very large organization-wide data and whether every item can be evaluated. A practical answer is to use stratified, representative samples and targeted failure sets, then expand coverage where risk or drift warrants it. The lecture did not provide a validated universal sample size. An off-topic query also needs an explicit policy or guardrail; retrieval metrics alone do not establish safe refusal behavior.</p>
+<h2 id="live-qa-highlights">Live Q&amp;A Highlights<a class="headerlink" href="#live-qa-highlights" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Question / topic</th>
+<th>Key answer and follow-up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Can a reranker follow hybrid retrieval?</td>
+<td>Yes: retrieve/fuse candidates, deduplicate, then rerank while preserving IDs.<br>Rerank only a measured candidate set; account for added latency and cost.</td>
+</tr>
+<tr>
+<td>What does a reranker receive?</td>
+<td>A cross-encoder jointly scores a query and candidate; listwise models can consider multiple candidates together.<br>Architecture details vary by model; Jina v3 is described as listwise.</td>
+</tr>
+<tr>
+<td>Is response relevancy factual correctness?</td>
+<td>No. It tests topical alignment; faithfulness checks grounding in retrieved context.<br>Use multiple metrics and reference/human review where appropriate.</td>
+</tr>
+<tr>
+<td>Do all metrics require a reference answer?</td>
+<td>No; input requirements vary by metric and implementation.<br>Verify the current RAGAS schema/version; some recall/precision variants require references or judgments.</td>
+</tr>
+<tr>
+<td>Why did manual and RAGAS scores differ?</td>
+<td>LLM judging, embedding comparisons, generated questions, and entity extraction vary.<br>Inspect cases and calibrate evaluators instead of assuming scores are interchangeable.</td>
+</tr>
+<tr>
+<td>How to evaluate very large corpora or off-topic requests?</td>
+<td>Use representative stratified samples and separately measure refusal/topic policy behavior.<br>No universal sample size was established in class.</td>
+</tr>
+<tr>
+<td>What production work matters first?</td>
+<td>Parse/classify source data, design chunking and metadata, then choose retrieval/reranking and monitoring.<br>Validate on workload and constraints; recommendations are experience-based.</td>
+</tr>
+<tr>
+<td>Was the prior class’s manual fusion formal RSF?</td>
+<td>No; the instructor clarified it was a simplified manual score combination.<br>Align scores by stable document identity and distinguish that toy from formal RSF.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="detailed-discussion">Detailed discussion<a class="headerlink" href="#detailed-discussion" title="Permanent link">&para;</a></h3>
+<h3 id="can-the-reranker-follow-a-hybrid-retriever">Can the reranker follow a hybrid retriever?<a class="headerlink" href="#can-the-reranker-follow-a-hybrid-retriever" title="Permanent link">&para;</a></h3>
+<p>Yes. Retrieve dense and sparse candidates, combine them using a chosen fusion strategy, deduplicate, and rerank the resulting set. Preserve source IDs so reordering does not lose provenance.</p>
+<h3 id="why-use-an-api-versus-a-local-model">Why use an API versus a local model?<a class="headerlink" href="#why-use-an-api-versus-a-local-model" title="Permanent link">&para;</a></h3>
+<p>The tradeoff includes latency, throughput, operating cost, data residency, model updates, hardware availability, and operational ownership. No provider is always faster or cheaper. Benchmark with representative query lengths and concurrency; verify retention and privacy terms for hosted services.</p>
+<h3 id="what-does-a-cross-encoder-receive">What does a cross-encoder receive?<a class="headerlink" href="#what-does-a-cross-encoder-receive" title="Permanent link">&para;</a></h3>
+<p>Typically the query and one candidate document together for scoring. A listwise model may jointly consider multiple candidates. Do not describe these as equivalent architectures: the Jina v3 card specifically describes a listwise approach with query/document interaction in a shared context.</p>
+<h3 id="can-a-custom-reranker-help-a-niche-domain">Can a custom reranker help a niche domain?<a class="headerlink" href="#can-a-custom-reranker-help-a-niche-domain" title="Permanent link">&para;</a></h3>
+<p>Possibly, if current models underperform on that domain and there is enough high-quality labeled relevance data to train or adapt a model. First establish a baseline, check parsing/chunking, and construct a held-out set. A custom model without reliable labels can overfit or make ranking worse.</p>
+<h3 id="is-answer-relevancy-the-same-as-factual-correctness">Is answer relevancy the same as factual correctness?<a class="headerlink" href="#is-answer-relevancy-the-same-as-factual-correctness" title="Permanent link">&para;</a></h3>
+<p>No. Relevance assesses whether the answer addresses the query; faithfulness assesses grounding in retrieved evidence. Reference-based correctness is another evaluation dimension. Use complementary metrics and human review for high-impact uses.</p>
+<h3 id="do-all-metrics-need-a-reference-answer">Do all metrics need a reference answer?<a class="headerlink" href="#do-all-metrics-need-a-reference-answer" title="Permanent link">&para;</a></h3>
+<p>No, input requirements differ. The class’s faithfulness and answer-relevancy examples used query/answer/context signals. Context recall and some precision/entity/noise variants use reference material or judged relevance. Confirm the specific metric’s current schema and assumptions.</p>
+<h3 id="what-caused-differences-between-manual-and-ragas-scores">What caused differences between manual and RAGAS scores?<a class="headerlink" href="#what-caused-differences-between-manual-and-ragas-scores" title="Permanent link">&para;</a></h3>
+<p>The session showed divergence for response relevancy and particularly entity recall. LLM judgment, generated questions, entity extraction, prompts, and library versions can produce different outcomes. That disagreement is a reason to inspect cases and calibrate the evaluator, not to assume one tool is necessarily correct.</p>
+<h3 id="how-should-huge-corpora-and-off-topic-questions-be-evaluated">How should huge corpora and off-topic questions be evaluated?<a class="headerlink" href="#how-should-huge-corpora-and-off-topic-questions-be-evaluated" title="Permanent link">&para;</a></h3>
+<p>Use a representative, stratified test suite plus risk-based edge cases; evaluate the abstention/topic policy separately from retrieval relevance. The instructor did not give a universal sample size. If a task must reject unrelated questions, measure that behavior directly.</p>
+<h3 id="what-production-advice-came-from-the-closing-discussion">What production advice came from the closing discussion?<a class="headerlink" href="#what-production-advice-came-from-the-closing-discussion" title="Permanent link">&para;</a></h3>
+<p>The instructor put ingestion and data understanding first: identify document structures, parse them reliably, define chunking and metadata, and choose embeddings suited to the modality and query mix. If text and multimodal content need different models or indexes, route queries intentionally and account for cost. Add reranking only after retrieval and evaluate quality/latency. Use feedback and batch metrics to detect changes; large-scale vector systems need their own capacity and index tuning. These are recommendations to test in context, not promised outcomes.</p>
+<h3 id="what-did-the-instructor-clarify-about-the-previous-classs-score-fusion">What did the instructor clarify about the previous class’s score fusion?<a class="headerlink" href="#what-did-the-instructor-clarify-about-the-previous-classs-score-fusion" title="Permanent link">&para;</a></h3>
+<p>A student noted that ordering and matching document lists can make manually combined scores misleading. The instructor agreed with the concern and clarified that the previous day’s function was a simplified manual combination, not the formal RSF example. Preserve that distinction when reusing or explaining the earlier notebook.</p>
+<h2 id="whats-next">What's Next<a class="headerlink" href="#whats-next" title="Permanent link">&para;</a></h2>
+<p>Continue testing retrieval and reranking together, then use evaluation results to guide chunking, filtering, model, and latency decisions. Apply current library documentation when adapting version-sensitive APIs shown in the session.</p>
+<h2 id="key-pointers-to-remember">Key Pointers to Remember<a class="headerlink" href="#key-pointers-to-remember" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Retrieval finds a candidate set; reranking reorders only candidates it receives.</li>
+<li>A reranker score is a ranking signal, not automatically a calibrated probability.</li>
+<li>Parsing and chunking quality constrain downstream retrieval and reranking quality.</li>
+<li>Faithfulness, response relevancy, context precision/recall, entity recall, and noise sensitivity measure different behaviors.</li>
+<li>LLM-as-judge scores are evaluator-dependent; pin versions, calibrate, and inspect examples.</li>
+<li>Reranking trades extra cost/latency for potentially better ordering. Measure the tradeoff on representative data.</li>
+</ul>
+<h2 id="action-items-after-class-32">Action Items After Class 32<a class="headerlink" href="#action-items-after-class-32" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Build a small evaluation set with queries, retrieved contexts, answers, and references where required.</li>
+<li>Benchmark retrieval-only against retrieval-plus-reranking using ranking and answer-quality metrics.</li>
+<li>Review false positives, missed evidence, noisy context, and entity extraction disagreements.</li>
+<li>Record model/library versions, latency, and costs; check current RAGAS, LangChain, and Jina documentation before adapting examples.</li>
+<li>Add stratified production evaluation and feedback review, with separate tests for off-topic/refusal behavior.</li>
+</ul>
+<h2 id="sources-and-provenance">Sources and provenance<a class="headerlink" href="#sources-and-provenance" title="Permanent link">&para;</a></h2>
+<ul>
+<li>[Course recording transcript] (class recording, 22 November; fully reviewed through the final Q&amp;A and follow-ups).</li>
+<li><a href="https://huggingface.co/jinaai/jina-reranker-v3">Jina reranker v3 model card</a> and <a href="https://arxiv.org/abs/2509.25085">technical report</a>. The model card now recommends v3.5 for new projects; this note records the v3 model discussed in class.</li>
+<li><a href="https://docs.ragas.io/en/latest/concepts/metrics/available_metrics/">RAGAS available metrics</a>, plus its linked metric-specific documentation. Metric behavior is version-sensitive.</li>
+<li><a href="https://www.sbert.net/examples/cross_encoder/applications/README.html">Sentence Transformers Cross-Encoder documentation</a> for the retrieve-then-rerank pattern.</li>
+</ul>
+<p><strong>Code provenance:</strong> no instructor notebook or code repository was linked for this class. The source resource was the Jina model card, which provides a local usage shape. The notes do not reproduce runnable lesson code or any API credential. Code/API details should be checked against the library version used by the course before execution.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="Class_31_LlamaIndex_Hybrid_Retrieval_and_Fusion_Notes.html" class="btn btn-neutral float-left" title="31 · Hybrid retrieval and fusion"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="Course_Quick_Revision.html" class="btn btn-neutral float-right" title="Quick revision">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/builtbyankit/production-ai-engineering-notes" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
+        </span>
+    
+    
+      <span><a href="Class_31_LlamaIndex_Hybrid_Retrieval_and_Fusion_Notes.html" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="Course_Quick_Revision.html" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = ".";</script>
+    <script src="js/theme_extra.js"></script>
+    <script src="js/theme.js"></script>
+      <script src="assets/vendor/katex/katex.min.js"></script>
+      <script src="assets/vendor/mermaid/mermaid.min.js"></script>
+      <script src="javascripts/render.js"></script>
+      <script src="search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

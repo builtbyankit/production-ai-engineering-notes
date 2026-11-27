@@ -300,6 +300,84 @@
       "words": 7668,
       "qa": 46,
       "diagrams": 2
+    },
+    {
+      "number": 27,
+      "title": "LangGraph Foundations - State, Nodes, Edges and Memory",
+      "date": "20261031",
+      "duration": "2hr 50min 34s",
+      "recording": "https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6ae6a9575d17666209692073",
+      "file": "Class_27_LangGraph_Foundations_Notes.md",
+      "nav_section": "RAG and agents",
+      "nav_title": "27 · LangGraph foundations",
+      "words": 1637,
+      "qa": 18,
+      "diagrams": 1
+    },
+    {
+      "number": 28,
+      "title": "LangGraph Workflows - Agents, Memory and Subgraphs",
+      "date": "20261101",
+      "duration": "2hr 59min 44s",
+      "recording": "https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6ae7ffdf8b0d64559412b8d5",
+      "file": "Class_28_LangGraph_Workflows_Notes.md",
+      "nav_section": "RAG and agents",
+      "nav_title": "28 · LangGraph workflows",
+      "words": 1611,
+      "qa": 11,
+      "diagrams": 1
+    },
+    {
+      "number": 29,
+      "title": "General Discussion and Course Roadmap",
+      "date": "20261114",
+      "duration": "53min 58s",
+      "recording": "https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6af8a335092a3ac3861eb4d2",
+      "file": "Class_29_General_Discussion_Notes.md",
+      "nav_section": "RAG and agents",
+      "nav_title": "29 · General discussion",
+      "words": 2885,
+      "qa": 13,
+      "diagrams": 0
+    },
+    {
+      "number": 30,
+      "title": "LlamaIndex Foundations, Chunking and Retrieval",
+      "date": "20261115",
+      "duration": "3hr 17min 10s",
+      "recording": "https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6afa1105af46f5f3df295f13",
+      "file": "Class_30_LlamaIndex_Foundations_Notes.md",
+      "nav_section": "RAG and agents",
+      "nav_title": "30 · LlamaIndex foundations",
+      "words": 2703,
+      "qa": 8,
+      "diagrams": 0
+    },
+    {
+      "number": 31,
+      "title": "LlamaIndex Hybrid Retrieval and Fusion",
+      "date": "20261121",
+      "duration": "3hr 22min 02s",
+      "recording": "https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b02011b64ddf0dddcb44884",
+      "file": "Class_31_LlamaIndex_Hybrid_Retrieval_and_Fusion_Notes.md",
+      "nav_section": "RAG and agents",
+      "nav_title": "31 · Hybrid retrieval and fusion",
+      "words": 1990,
+      "qa": 6,
+      "diagrams": 1
+    },
+    {
+      "number": 32,
+      "title": "LlamaIndex Reranking and RAG Evaluation",
+      "date": "20261122",
+      "duration": "3hr 43min 26s",
+      "recording": "https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b036e4f677b28541f906865",
+      "file": "Class_32_LlamaIndex_Reranking_and_RAG_Evaluation_Notes.md",
+      "nav_section": "RAG and agents",
+      "nav_title": "32 · Reranking and RAG evaluation",
+      "words": 2783,
+      "qa": 8,
+      "diagrams": 1
     }
   ]
 }

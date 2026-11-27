@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://builtbyankit.github.io/production-ai-engineering-notes/Class_31_LlamaIndex_Hybrid_Retrieval_and_Fusion_Notes.html" />
+      <link rel="shortcut icon" href="img/favicon.ico" />
+    <title>31 · Hybrid retrieval and fusion - Production AI Engineering Notes</title>
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/theme_extra.css" />
+        <link href="assets/vendor/katex/katex.min.css" rel="stylesheet" />
+        <link href="stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "31 \u00b7 Hybrid retrieval and fusion";
+        var mkdocs_page_input_path = "Class_31_LlamaIndex_Hybrid_Retrieval_and_Fusion_Notes.md";
+        var mkdocs_page_url = "/production-ai-engineering-notes/Class_31_LlamaIndex_Hybrid_Retrieval_and_Fusion_Notes.html";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+    <![endif]--> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="index.html" class="icon icon-home"> Production AI Engineering Notes
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="./search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="index.html">Course overview</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Foundations</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_01_Induction_and_Course_Roadmap_Notes.html">01 · Induction and course roadmap</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_02_Software_Setup_Notes.html">02 · Software setup</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_03_PyTorch_Fundamentals_Notes.html">03 · PyTorch fundamentals</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Transformers</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_04_Transformers_101_Part_1_Notes.html">04 · Transformers 101, part 1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_05_Transformers_101_Part_2_Notes.html">05 · Transformers 101, part 2</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_06_Multi_Head_Attention_Notes.html">06 · Multi-head attention</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_07_Transformer_Architecture_Notes.html">07 · Transformer architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_08_Annotated_Transformer_Implementation_Notes.html">08 · Transformer implementation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_09_Transformer_Training_Notes.html">09 · Transformer training</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_10_Transformer_Training_and_Inference_Notes.html">10 · Training and inference</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Tokenization</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_11_Tokenization_Foundations_Notes.html">11 · Tokenization foundations</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_12_Subword_Tokenization_Notes.html">12 · Subword tokenization</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_13_Custom_Domain_Tokenization_Notes.html">13 · Custom domain tokenization</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_14_Offset_Mapping_and_Prompting_Notes.html">14 · Offset mapping and prompting</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Prompting and structure</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_15_Prompt_Engineering_Notes.html">15 · Prompt engineering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_16_Structured_Generation_Notes.html">16 · Structured generation</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">DSPy</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_17_DSPy_Part_1_Notes.html">17 · DSPy, part 1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_18_DSPy_Part_2_Notes.html">18 · DSPy, part 2</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Fine-tuning and inference</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_19_Fine_Tuning_Transformer_Architectures_Notes.html">19 · Fine-tuning architectures</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_20_KV_Cache_Notes.html">20 · KV cache</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_21_Attention_Variants_Notes.html">21 · Attention variants</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_22_MLA_and_RoPE_Notes.html">22 · MLA and RoPE</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_23_FlashAttention_and_PyTorch_SDPA_Notes.html">23 · FlashAttention and SDPA</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Model scaling</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_24_LLM_Scaling_Laws_Notes.html">24 · Scaling laws</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">RAG and agents</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="Class_25_AI_Application_Engineering_and_RAG_Foundations_Notes.html">25 · Application engineering and RAG</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_26_LangChain_RAG_HR_Assistant_Notes.html">26 · LangChain HR assistant</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_27_LangGraph_Foundations_Notes.html">27 · LangGraph foundations</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_28_LangGraph_Workflows_Notes.html">28 · LangGraph workflows</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_29_General_Discussion_Notes.html">29 · General discussion</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_30_LlamaIndex_Foundations_Notes.html">30 · LlamaIndex foundations</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">31 · Hybrid retrieval and fusion</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#quick-updates">Quick Updates</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#session-map">Session map</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#llamaindex-building-blocks">LlamaIndex building blocks</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#dense-and-sparse-retrieval">Dense and sparse retrieval</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#dense-retrieval">Dense retrieval</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#sparse-retrieval">Sparse retrieval</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#combining-them">Combining them</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#practical-decisions-and-cautions">Practical decisions and cautions</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#live-qa-highlights">Live Q&amp;A Highlights</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#detailed-discussion">Detailed discussion</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#what-is-the-difference-between-dense-and-sparse-search">What is the difference between dense and sparse search?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#how-do-rrf-and-rsf-differ">How do RRF and RSF differ?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#do-the-two-retrieval-lists-need-matching-order">Do the two retrieval lists need matching order?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#does-llamaindex-always-generate-filters-or-rewrite-a-query">Does LlamaIndex always generate filters or rewrite a query?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#how-should-indexes-and-collections-be-organized">How should indexes and collections be organized?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#what-about-duplicate-data-acls-and-enterprise-access">What about duplicate data, ACLs, and enterprise access?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#which-ocr-languages-or-vector-db-are-best">Which OCR languages or vector DB are best?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#what-was-postponed">What was postponed?</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#whats-next">What's Next</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#key-pointers-to-remember">Key Pointers to Remember</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#action-items-after-class-31">Action Items After Class 31</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#resource-note">Resource note</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#sources">Sources</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_32_LlamaIndex_Reranking_and_RAG_Evaluation_Notes.html">32 · Reranking and RAG evaluation</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="Course_Quick_Revision.html">Quick revision</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="downloads.html">Downloads</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Production AI Engineering Notes</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="index.html" class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">RAG and agents</li>
+      <li class="breadcrumb-item active">31 · Hybrid retrieval and fusion</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="class-31-llamaindex-hybrid-retrieval-and-fusion">Class 31: LlamaIndex - Hybrid Retrieval and Fusion<a class="headerlink" href="#class-31-llamaindex-hybrid-retrieval-and-fusion" title="Permanent link">&para;</a></h1>
+<p><strong>Date:</strong> 21 November 2026<br>
+<strong>Instructor:</strong> Paul<br>
+<strong>Recording:</strong> <a href="https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b02011b64ddf0dddcb44884">Watch Class 31</a><br>
+<strong>Duration:</strong> 3 hr 22 min 02 sec<br>
+<strong>Scope:</strong> LlamaIndex vector-store integrations and retrieval, followed by dense/sparse hybrid search, Reciprocal Rank Fusion (RRF), and Relative Score Fusion (RSF). Reranking and RAG evaluation were deferred to the next session.</p>
+<h2 id="quick-updates">Quick Updates<a class="headerlink" href="#quick-updates" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Completed the LlamaIndex vector-store and retrieval notebook discussion.</li>
+<li>Compared dense semantic retrieval with sparse lexical retrieval.</li>
+<li>Distinguished a manual normalized-score toy from formal RRF and RSF.</li>
+<li>Deferred reranking and RAG evaluation to the next session.</li>
+</ul>
+<h2 id="session-map">Session map<a class="headerlink" href="#session-map" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TD
+  Q[User query] --&gt; D[Dense semantic retrieval]
+  Q --&gt; S[Sparse lexical retrieval: BM25 / TF-IDF]
+  D --&gt; F{Fusion}
+  S --&gt; F
+  F --&gt; R[Ranked candidate chunks]
+  R --&gt; G[Answer generation]</code></pre>
+<p>The session moves from the mechanics of using LlamaIndex with vector stores to the question of how to combine retrievers that produce different kinds of evidence. Dense retrieval captures semantic similarity; sparse retrieval catches lexical matches and terminology. Fusion combines their ranked candidates or scores. A later reranker can improve the ordering of the fused candidates, but the class did not implement that step or RAGAS evaluation.</p>
+<h2 id="llamaindex-building-blocks">LlamaIndex building blocks<a class="headerlink" href="#llamaindex-building-blocks" title="Permanent link">&para;</a></h2>
+<p>The instructor revisited a notebook using a PDF corpus and a query engine. The general flow is: parse documents, split into nodes/chunks, embed and index them, create a retriever or query engine, then synthesize an answer from retrieved context. The examples discussed LlamaIndex defaults and integrations with Chroma, Qdrant, Milvus, Weaviate, and LanceDB. Provider-specific persistence and hybrid-search capabilities differ; an integration wrapper is not necessarily equivalent to the vector database’s native API.</p>
+<p>An index may be persisted and restored through LlamaIndex storage abstractions. In the examples, a <code>StorageContext</code> holds storage components and <code>load_index_from_storage</code> restores an index from its persisted representation. The embedding model and vector dimensionality must remain compatible with the stored vectors. The session mentioned OpenAI <code>text-embedding-3-small</code> (1536 dimensions in the demonstrated configuration), <code>all-MiniLM-L6-v2</code>, and BGE-M3 as examples, not as a universal model recommendation.</p>
+<p>LlamaIndex’s global <code>Settings</code> can hold defaults such as the embedding model, avoiding repeated configuration at each call site. This is convenient in a notebook, but explicit per-index configuration can make production behavior easier to inspect and test. An auto-retriever can use an LLM to infer metadata filters from the natural-language query. That may reduce manual filter construction, but it adds model latency and cost and should be evaluated against a simpler, explicit filter.</p>
+<h2 id="dense-and-sparse-retrieval">Dense and sparse retrieval<a class="headerlink" href="#dense-and-sparse-retrieval" title="Permanent link">&para;</a></h2>
+<h3 id="dense-retrieval">Dense retrieval<a class="headerlink" href="#dense-retrieval" title="Permanent link">&para;</a></h3>
+<p>The query and each chunk are represented as vectors. Similarity search retrieves candidates whose embeddings are close under the configured metric. Dense search can retrieve semantically related text even when it does not repeat the query’s exact words. Its weaknesses include poor handling of identifiers, rare names, exact phrases, or other lexical details, depending on corpus and embedding model.</p>
+<h3 id="sparse-retrieval">Sparse retrieval<a class="headerlink" href="#sparse-retrieval" title="Permanent link">&para;</a></h3>
+<p>BM25 and TF-IDF are lexical methods: token overlap and term statistics influence a document’s score. Sparse search is useful when exact terms matter but may miss a paraphrase. The instructor demonstrated sparse and dense retrieval over a climate-change document, then compared their outputs. Neither method is guaranteed to win for every query class.</p>
+<h3 id="combining-them">Combining them<a class="headerlink" href="#combining-them" title="Permanent link">&para;</a></h3>
+<p>The notebook discussion included two distinct fusion ideas that should not be conflated:</p>
+<ol>
+<li><strong>The manual score-combination toy:</strong> normalize dense and sparse scores (the example used min-max normalization) and calculate a weighted score. Conceptually, for document <code>d</code>,</li>
+</ol>
+<p><code>combined(d) = α × normalized_dense(d) + (1 − α) × normalized_sparse(d)</code>.</p>
+<p>Then sort by the combined value. The class discussion surfaced an important implementation trap: the two retrievers can return different orders and may not return the same candidate set. Scores must be joined by stable document identity, with missing values handled deliberately. The student raised this alignment issue; the instructor acknowledged it and clarified that the earlier manual function was only a toy score fusion, not the formal RSF example. Do not present that code as a complete, production-safe fusion implementation.</p>
+<ol>
+<li>
+<p><strong>Formal Reciprocal Rank Fusion (RRF):</strong> combine ranks rather than raw scores. A common form is <code>RRF(d) = Σᵢ wᵢ / (k + rankᵢ(d))</code>, where each retriever contributes according to the document’s rank, <code>wᵢ</code> is an optional retriever weight, and <code>k</code> is a smoothing constant often set to 60. A document absent from one result list receives no contribution from that list. Since RRF uses ranks, it avoids directly comparing incompatible dense and sparse score scales.</p>
+</li>
+<li>
+<p><strong>Relative Score Fusion (RSF):</strong> normalize each retriever’s scores onto a comparable relative scale, then combine the normalized values with weights. The demonstrated explanation used min-max normalization. RSF retains information about score gaps, so its output depends on the score distribution and normalization choices; unlike RRF, it is not rank-only.</p>
+</li>
+</ol>
+<p>The instructor’s preference for giving dense search greater weight was an example heuristic, not a general rule. Tune weights and candidate depths against a representative query set and a ranking metric. The right approach depends on whether the application needs exact-term recall, semantic paraphrase handling, or both.</p>
+<h2 id="practical-decisions-and-cautions">Practical decisions and cautions<a class="headerlink" href="#practical-decisions-and-cautions" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Collections, indexes, and partitions should follow access, lifecycle, and retrieval needs. Do not create a new collection for every small corpus fragment merely because the vector count is growing.</li>
+<li>Keep embedding dimensions and embedding spaces consistent within an index. Changing embedding models generally requires a separately indexed corpus or a deliberate re-embedding/migration.</li>
+<li>Attach useful metadata at ingestion so the retriever can filter on document type, tenant, date, or other meaningful attributes. A metadata filter is not by itself an authorization system; verify the database and application’s access-control guarantees.</li>
+<li>For continually updated corpora, define an ingestion and versioning process. The instructor’s suggestion to stage data in a separate collection before swapping it into service is one possible deployment pattern, not a universal requirement.</li>
+<li>Query rewriting is a separate transformation step; it is not automatically implied by a query engine. Short or ambiguous questions may need clarification, rewriting, or query expansion, and these paths should be evaluated.</li>
+<li>An LLM-based auto-retriever can generate metadata filters but should not be assumed to solve scale, authorization, or retrieval-quality problems.</li>
+<li>The instructor’s comparisons of vector database products and recommendations (including preferences for Qdrant, Milvus, Weaviate, LanceDB, and Chroma) are experience-based opinions. Product capabilities, costs, and security features vary by version and deployment.</li>
+</ul>
+<h2 id="live-qa-highlights">Live Q&amp;A Highlights<a class="headerlink" href="#live-qa-highlights" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Question / topic</th>
+<th>Key answer and follow-up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How do dense and sparse retrieval differ?</td>
+<td>Dense search matches semantic vectors; sparse BM25/TF-IDF uses lexical signals. Combining them can help across query types.<br>Evaluate by query class; neither method wins universally.</td>
+</tr>
+<tr>
+<td>How do RRF and RSF differ?</td>
+<td>RRF combines reciprocal ranks; RSF normalizes and combines scores.<br>Score normalization and candidate alignment need care in RSF/manual fusion.</td>
+</tr>
+<tr>
+<td>Must retriever lists have the same order?</td>
+<td>No; combine by stable document identity rather than list position.<br>Define handling for missing candidates and duplicate chunks.</td>
+</tr>
+<tr>
+<td>Does LlamaIndex automatically rewrite queries or infer filters?</td>
+<td>These are optional components; auto-retrieval can infer metadata filters.<br>LLM-driven filtering adds cost/latency and is not an authorization mechanism.</td>
+</tr>
+<tr>
+<td>How should collections, dimensions, and access be handled?</td>
+<td>Organize indexes by lifecycle, metadata, isolation, and access patterns; keep vector spaces compatible.<br>Product ACL and DB guarantees vary; verify the selected deployment.</td>
+</tr>
+<tr>
+<td>What about OCR languages and provider recommendations?</td>
+<td>The instructor requested sample files before advising on multilingual OCR.<br>Vendor comparisons were experience-based, not benchmark findings.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="detailed-discussion">Detailed discussion<a class="headerlink" href="#detailed-discussion" title="Permanent link">&para;</a></h3>
+<h3 id="what-is-the-difference-between-dense-and-sparse-search">What is the difference between dense and sparse search?<a class="headerlink" href="#what-is-the-difference-between-dense-and-sparse-search" title="Permanent link">&para;</a></h3>
+<p>Dense retrieval compares semantic vector representations. Sparse retrieval relies on token-level lexical signals such as BM25 or TF-IDF. Dense retrieval may match paraphrases; sparse retrieval may preserve exact-term matches. A hybrid approach can combine their strengths, provided the fusion implementation and evaluation are sound.</p>
+<h3 id="how-do-rrf-and-rsf-differ">How do RRF and RSF differ?<a class="headerlink" href="#how-do-rrf-and-rsf-differ" title="Permanent link">&para;</a></h3>
+<p>RRF accumulates reciprocal rank contributions; it does not need the retrievers’ raw scores to share a scale. RSF normalizes relative scores and combines those values, so score calibration/distribution matters. The instructor worked through a small ranked-list calculation for RRF and weighted examples. A higher weight gives one retriever a larger contribution.</p>
+<h3 id="do-the-two-retrieval-lists-need-matching-order">Do the two retrieval lists need matching order?<a class="headerlink" href="#do-the-two-retrieval-lists-need-matching-order" title="Permanent link">&para;</a></h3>
+<p>No. Their rankings are independent. But manual score fusion must align items by document identity, not by list position. If one list omits a candidate, the implementation needs a defined missing-score policy. This was raised during the lecture and remains a useful code-review check.</p>
+<h3 id="does-llamaindex-always-generate-filters-or-rewrite-a-query">Does LlamaIndex always generate filters or rewrite a query?<a class="headerlink" href="#does-llamaindex-always-generate-filters-or-rewrite-a-query" title="Permanent link">&para;</a></h3>
+<p>No. The auto-retriever can ask an LLM to derive metadata filters, but it is an optional component with cost and latency. Query transformation is also a separate feature that must be configured where needed.</p>
+<h3 id="how-should-indexes-and-collections-be-organized">How should indexes and collections be organized?<a class="headerlink" href="#how-should-indexes-and-collections-be-organized" title="Permanent link">&para;</a></h3>
+<p>Organize around data lifecycle, metadata, isolation, and access patterns. Avoid treating collection count as a direct substitute for sharding or database sizing. If a single collection mixes incompatible vector dimensions or model spaces, similarity comparisons become invalid; separate indexes or re-embed consistently.</p>
+<h3 id="what-about-duplicate-data-acls-and-enterprise-access">What about duplicate data, ACLs, and enterprise access?<a class="headerlink" href="#what-about-duplicate-data-acls-and-enterprise-access" title="Permanent link">&para;</a></h3>
+<p>Use stable document IDs, source/version metadata, and idempotent ingestion to detect duplicates and updates. Access control must be designed in the application and verified against the selected provider/deployment. The instructor made broad comments about what vector stores do or do not provide; those are not portable claims across products.</p>
+<h3 id="which-ocr-languages-or-vector-db-are-best">Which OCR languages or vector DB are best?<a class="headerlink" href="#which-ocr-languages-or-vector-db-are-best" title="Permanent link">&para;</a></h3>
+<p>The instructor discussed multilingual OCR needs and asked for sample documents before making a more specific assessment. The session did not establish a comparative benchmark. Vendor and product recommendations were instructor opinion, not a measured result in this lecture.</p>
+<h3 id="what-was-postponed">What was postponed?<a class="headerlink" href="#what-was-postponed" title="Permanent link">&para;</a></h3>
+<p>Reranking and retrieval/generation evaluation were reserved for the next class. The Q&amp;A also touched on observability and project sequencing, but did not add implementation material to this notebook.</p>
+<h2 id="whats-next">What's Next<a class="headerlink" href="#whats-next" title="Permanent link">&para;</a></h2>
+<p>The next class was planned to cover reranking and RAG evaluation. Those topics were not completed in this session.</p>
+<h2 id="key-pointers-to-remember">Key Pointers to Remember<a class="headerlink" href="#key-pointers-to-remember" title="Permanent link">&para;</a></h2>
+<ul>
+<li>RRF is rank-based; RSF uses normalized scores. Do not use the terms interchangeably.</li>
+<li>The manually weighted score example was a toy demonstration, not the formal RSF implementation.</li>
+<li>Join dense and sparse candidates using document identity, never list position.</li>
+<li>Keep embedding dimensions/models compatible within an index and treat ACLs as an application/deployment design requirement.</li>
+<li>Tune fusion and retriever weights against representative queries; the instructor’s dense-heavy weighting was a heuristic.</li>
+</ul>
+<h2 id="action-items-after-class-31">Action Items After Class 31<a class="headerlink" href="#action-items-after-class-31" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Re-run dense-only, sparse-only, and hybrid retrieval on a representative query set.</li>
+<li>Inspect candidate overlap and document identity handling in any score-fusion implementation.</li>
+<li>Compare RRF and RSF with an agreed ranking metric before choosing weights.</li>
+<li>Check the selected vector store’s current persistence, filtering, and access-control documentation.</li>
+</ul>
+<h2 id="resource-note">Resource note<a class="headerlink" href="#resource-note" title="Permanent link">&para;</a></h2>
+<p>The supplied 21-page PDF at the provided course resource URL is <strong>Gao et al., “Retrieval-Augmented Generation for Large Language Models: A Survey,” arXiv:2312.10997v5 (27 March 2024)</strong>. It is a survey, not the Self-RAG paper. Its figures show the standard indexing → retrieval → generation pipeline and the paper’s naive/advanced/modular RAG taxonomy. The survey discusses hybrid retrieval, reranking, query optimization, and evaluation as areas in the broader RAG design space; it is background reading rather than a worked source for the session’s LlamaIndex code. The primary Self-RAG paper is Asai et al., arXiv:2310.11511.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li>[Course recording transcript] (class recording, 21 November; fully reviewed through closing Q&amp;A).</li>
+<li><a href="https://arxiv.org/abs/2312.10997">Supplied RAG survey PDF</a>, Gao et al., <em>Retrieval-Augmented Generation for Large Language Models: A Survey</em>, v5.</li>
+<li><a href="https://arxiv.org/abs/2310.11511">Self-RAG primary paper</a>, Asai et al. (mentioned in class; distinct from the supplied PDF).</li>
+<li><a href="https://docs.llamaindex.ai/">LlamaIndex documentation</a>.</li>
+</ul>
+<p><strong>Code provenance:</strong> no class-specific instructor notebook or code repository was available with the supplied materials. The score equation above is a compact restatement of the instructor’s demonstrated method, not copied runnable code. No API keys or transcript excerpts are included.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="Class_30_LlamaIndex_Foundations_Notes.html" class="btn btn-neutral float-left" title="30 · LlamaIndex foundations"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="Class_32_LlamaIndex_Reranking_and_RAG_Evaluation_Notes.html" class="btn btn-neutral float-right" title="32 · Reranking and RAG evaluation">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/builtbyankit/production-ai-engineering-notes" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
+        </span>
+    
+    
+      <span><a href="Class_30_LlamaIndex_Foundations_Notes.html" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="Class_32_LlamaIndex_Reranking_and_RAG_Evaluation_Notes.html" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = ".";</script>
+    <script src="js/theme_extra.js"></script>
+    <script src="js/theme.js"></script>
+      <script src="assets/vendor/katex/katex.min.js"></script>
+      <script src="assets/vendor/mermaid/mermaid.min.js"></script>
+      <script src="javascripts/render.js"></script>
+      <script src="search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

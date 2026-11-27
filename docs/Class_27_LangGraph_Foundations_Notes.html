@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://builtbyankit.github.io/production-ai-engineering-notes/Class_27_LangGraph_Foundations_Notes.html" />
+      <link rel="shortcut icon" href="img/favicon.ico" />
+    <title>27 · LangGraph foundations - Production AI Engineering Notes</title>
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/theme_extra.css" />
+        <link href="assets/vendor/katex/katex.min.css" rel="stylesheet" />
+        <link href="stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "27 \u00b7 LangGraph foundations";
+        var mkdocs_page_input_path = "Class_27_LangGraph_Foundations_Notes.md";
+        var mkdocs_page_url = "/production-ai-engineering-notes/Class_27_LangGraph_Foundations_Notes.html";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+    <![endif]--> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="index.html" class="icon icon-home"> Production AI Engineering Notes
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="./search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="index.html">Course overview</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Foundations</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_01_Induction_and_Course_Roadmap_Notes.html">01 · Induction and course roadmap</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_02_Software_Setup_Notes.html">02 · Software setup</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_03_PyTorch_Fundamentals_Notes.html">03 · PyTorch fundamentals</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Transformers</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_04_Transformers_101_Part_1_Notes.html">04 · Transformers 101, part 1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_05_Transformers_101_Part_2_Notes.html">05 · Transformers 101, part 2</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_06_Multi_Head_Attention_Notes.html">06 · Multi-head attention</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_07_Transformer_Architecture_Notes.html">07 · Transformer architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_08_Annotated_Transformer_Implementation_Notes.html">08 · Transformer implementation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_09_Transformer_Training_Notes.html">09 · Transformer training</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_10_Transformer_Training_and_Inference_Notes.html">10 · Training and inference</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Tokenization</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_11_Tokenization_Foundations_Notes.html">11 · Tokenization foundations</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_12_Subword_Tokenization_Notes.html">12 · Subword tokenization</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_13_Custom_Domain_Tokenization_Notes.html">13 · Custom domain tokenization</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_14_Offset_Mapping_and_Prompting_Notes.html">14 · Offset mapping and prompting</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Prompting and structure</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_15_Prompt_Engineering_Notes.html">15 · Prompt engineering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_16_Structured_Generation_Notes.html">16 · Structured generation</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">DSPy</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_17_DSPy_Part_1_Notes.html">17 · DSPy, part 1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_18_DSPy_Part_2_Notes.html">18 · DSPy, part 2</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Fine-tuning and inference</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_19_Fine_Tuning_Transformer_Architectures_Notes.html">19 · Fine-tuning architectures</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_20_KV_Cache_Notes.html">20 · KV cache</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_21_Attention_Variants_Notes.html">21 · Attention variants</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_22_MLA_and_RoPE_Notes.html">22 · MLA and RoPE</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_23_FlashAttention_and_PyTorch_SDPA_Notes.html">23 · FlashAttention and SDPA</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Model scaling</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_24_LLM_Scaling_Laws_Notes.html">24 · Scaling laws</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">RAG and agents</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="Class_25_AI_Application_Engineering_and_RAG_Foundations_Notes.html">25 · Application engineering and RAG</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_26_LangChain_RAG_HR_Assistant_Notes.html">26 · LangChain HR assistant</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">27 · LangGraph foundations</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#production-ai-llm-engineering-krish-naik-academy">Production AI / LLM Engineering | Krish Naik Academy</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#quick-updates">Quick Updates</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#from-chains-to-graphs">From chains to graphs</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#stategraph-state-updates-and-conditional-routing">StateGraph, state updates and conditional routing</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#a-minimal-chatbot-and-message-state">A minimal chatbot and message state</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#streaming-checkpoints-and-conversational-continuity">Streaming, checkpoints and conversational continuity</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#llm-routing-proposed-next-step">LLM routing: proposed next step</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#observability-and-development-tools">Observability and development tools</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#whats-next">What's Next</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#live-qa-highlights">Live Q&amp;A Highlights</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#key-pointers-to-remember">Key Pointers to Remember</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#action-items-after-class-27">Action Items After Class 27</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_28_LangGraph_Workflows_Notes.html">28 · LangGraph workflows</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_29_General_Discussion_Notes.html">29 · General discussion</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_30_LlamaIndex_Foundations_Notes.html">30 · LlamaIndex foundations</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_31_LlamaIndex_Hybrid_Retrieval_and_Fusion_Notes.html">31 · Hybrid retrieval and fusion</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_32_LlamaIndex_Reranking_and_RAG_Evaluation_Notes.html">32 · Reranking and RAG evaluation</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="Course_Quick_Revision.html">Quick revision</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="downloads.html">Downloads</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Production AI Engineering Notes</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="index.html" class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">RAG and agents</li>
+      <li class="breadcrumb-item active">27 · LangGraph foundations</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="class-27-langgraph-foundations-state-nodes-edges-and-memory">Class 27: LangGraph Foundations — State, Nodes, Edges and Memory<a class="headerlink" href="#class-27-langgraph-foundations-state-nodes-edges-and-memory" title="Permanent link">&para;</a></h1>
+<h3 id="production-ai-llm-engineering-krish-naik-academy">Production AI / LLM Engineering | Krish Naik Academy<a class="headerlink" href="#production-ai-llm-engineering-krish-naik-academy" title="Permanent link">&para;</a></h3>
+<p><strong>Mentor:</strong> Divesh Jadhwani<br>
+<strong>Duration:</strong> 2hr 50min 34s | <strong>Session:</strong> Class 27 - 31 October 2026
+<strong>Recording:</strong> <a href="https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6ae6a9575d17666209692073">Course recording</a></p>
+<hr />
+<h2 id="quick-updates">Quick Updates<a class="headerlink" href="#quick-updates" title="Permanent link">&para;</a></h2>
+<p>The class shared a LangGraph slide deck and the <code>d-hackmt/langgraph-life</code> repository. The repository’s <code>01-langgraph-basics/1-simplegraph.ipynb</code> and <code>2-chatbot.ipynb</code> align with the graph and chatbot demonstrations. The related <code>04-workflows/3-Routing.ipynb</code> is a useful reference for the proposed LLM-routing exercise, but is not evidence that the live exercise was completed in this session.</p>
+<h2 id="from-chains-to-graphs">From chains to graphs<a class="headerlink" href="#from-chains-to-graphs" title="Permanent link">&para;</a></h2>
+<p>The class positioned LangChain expression language (LCEL) as a natural fit for a mostly linear sequence and LangGraph as a way to make branching, loops, and multi-step coordination explicit. A graph is made from shared <strong>state</strong>, <strong>nodes</strong> that do work and return updates, and <strong>edges</strong> that decide what runs next. A node can be an ordinary Python function; it does not have to be an LLM agent.</p>
+<p>Divesh sketched teams such as researcher, report writer, reviewer, and mailer to motivate routing and agent coordination. These were architectural examples, not a fully implemented team in this session. LlamaIndex was discussed as useful for data-centric ingestion and retrieval, but tool choice depends on the application rather than a strict framework boundary.</p>
+<h2 id="stategraph-state-updates-and-conditional-routing">StateGraph, state updates and conditional routing<a class="headerlink" href="#stategraph-state-updates-and-conditional-routing" title="Permanent link">&para;</a></h2>
+<p>The first runnable pattern used a <code>TypedDict</code> schema with a single <code>graph_info</code> string. Three plain functions updated that value; a conditional function randomly selected cricket or badminton. The graph then ended. This separated graph mechanics from model behavior: the sport nodes were functions, not agents.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing_extensions</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypedDict</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">State</span><span class="p">(</span><span class="n">TypedDict</span><span class="p">):</span>
+    <span class="n">graph_info</span><span class="p">:</span> <span class="nb">str</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">start_play</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">State</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;graph_info&quot;</span><span class="p">:</span> <span class="n">state</span><span class="p">[</span><span class="s2">&quot;graph_info&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="s2">&quot; I am planning to play&quot;</span><span class="p">}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cricket</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">State</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;graph_info&quot;</span><span class="p">:</span> <span class="n">state</span><span class="p">[</span><span class="s2">&quot;graph_info&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="s2">&quot; Cricket&quot;</span><span class="p">}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">badminton</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">State</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;graph_info&quot;</span><span class="p">:</span> <span class="n">state</span><span class="p">[</span><span class="s2">&quot;graph_info&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="s2">&quot; Badminton&quot;</span><span class="p">}</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">random_play</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">State</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;cricket&quot;</span><span class="p">,</span> <span class="s2">&quot;badminton&quot;</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mf">0.5</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">&quot;cricket&quot;</span>
+    <span class="k">return</span> <span class="s2">&quot;badminton&quot;</span>
+</code></pre></div>
+<p>The notebook connects <code>START → start_play</code>, routes from <code>start_play</code> using <code>random_play</code>, and connects both sport nodes to <code>END</code>; it compiles the builder before invoking it. LangGraph’s current Graph API documentation describes the same state/node/edge model, partial node updates, and compile-before-invoke/stream workflow (<a href="https://docs.langchain.com/oss/python/langgraph/graph-api">Graph API</a>). <code>TypedDict</code> supplies a static dictionary shape; Python’s typing documentation says the schema is not runtime validation (<a href="https://docs.python.org/3/library/typing.html#typing.TypedDict">Python typing docs</a>).</p>
+<p>A state change is not automatic just because a key is declared. A node must return an update. By default, a key’s new value replaces its prior value; reducers define how to combine updates. This distinction is especially important for lists such as message history.</p>
+<pre class="mermaid"><code>flowchart LR
+    S([START]) --&gt; P[start_play]
+    P --&gt;|random route| C[cricket]
+    P --&gt;|random route| B[badminton]
+    C --&gt; E([END])
+    B --&gt; E</code></pre>
+<h2 id="a-minimal-chatbot-and-message-state">A minimal chatbot and message state<a class="headerlink" href="#a-minimal-chatbot-and-message-state" title="Permanent link">&para;</a></h2>
+<p>The second notebook defines a message list with <code>Annotated[list, add_messages]</code>, then has a <code>SuperBot</code> node call a <code>ChatOpenAI</code> model (<code>gpt-4.1-mini</code>, temperature 0). The graph is a single-node path from <code>START</code> to <code>END</code>, invoked with a user message. It also demonstrates <code>graph_builder.stream(...)</code> to observe updates as execution proceeds.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing_extensions</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypedDict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langgraph.graph.message</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_messages</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">State</span><span class="p">(</span><span class="n">TypedDict</span><span class="p">):</span>
+    <span class="n">messages</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">list</span><span class="p">,</span> <span class="n">add_messages</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">superbot</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">State</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;messages&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">llm</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">state</span><span class="p">[</span><span class="s2">&quot;messages&quot;</span><span class="p">])]}</span>
+</code></pre></div>
+<p>The <code>add_messages</code> reducer appends new messages and handles message IDs for updates; it is what gives this state key message-history behavior. <code>Annotated</code> alone does not capture or append messages. The live class also previewed checkpoint-backed continuity, but the simple chatbot notebook itself does not configure a checkpointer.</p>
+<h2 id="streaming-checkpoints-and-conversational-continuity">Streaming, checkpoints and conversational continuity<a class="headerlink" href="#streaming-checkpoints-and-conversational-continuity" title="Permanent link">&para;</a></h2>
+<p>The session introduced <code>MemorySaver</code>/in-memory checkpointing and a <code>thread_id</code> as the mechanism for resuming state across calls. A checkpointer stores graph state snapshots associated with a thread; it is different from the state schema itself. The official persistence guide distinguishes thread-scoped checkpoints from long-term cross-thread stores and states that an in-memory saver loses data when the process restarts (<a href="https://docs.langchain.com/oss/python/langgraph/persistence">Persistence</a>). Treat <code>thread_id</code> as a checkpoint namespace, not as user authentication or authorization.</p>
+<p>The live API-key/model setup ran into configuration errors near the end. The class showed the intended pattern and prior output, but the current session did not resolve the key/model issue fully; do not treat the final live run as a clean verification. Never place secret key values in notes or notebooks.</p>
+<h2 id="llm-routing-proposed-next-step">LLM routing: proposed next step<a class="headerlink" href="#llm-routing-proposed-next-step" title="Permanent link">&para;</a></h2>
+<p>Divesh proposed replacing the random sport selector with a model-based classifier that returns one of the allowed routes. The goal is a controlled branch: ask the model to choose from known labels, then let graph control flow dispatch to the matching node. The instructor showed a generated sketch but did not successfully execute it during the class. The repository’s later <code>04-workflows/3-Routing.ipynb</code> uses Pydantic <code>Literal</code> output and conditional edges for a separate poem/story/joke router; it is related study material, not the exact cricket/badminton live exercise.</p>
+<h2 id="observability-and-development-tools">Observability and development tools<a class="headerlink" href="#observability-and-development-tools" title="Permanent link">&para;</a></h2>
+<p>The class compared LangSmith traces, which expose model and tool-call details, with graph visualization in Studio. These tools overlap in what they can show, and product capabilities change; the practical lesson was to inspect both a run’s operations and its control flow when debugging. The class also emphasized checking the shared deck and notebooks for graph patterns.</p>
+<h2 id="whats-next">What's Next<a class="headerlink" href="#whats-next" title="Permanent link">&para;</a></h2>
+<p>The next session was planned to continue LangGraph with streaming, memory, and practical workflow/agent examples. Human approval, retrieval-augmented generation, and multimodal topics were mentioned as later course material.</p>
+<h2 id="live-qa-highlights">Live Q&amp;A Highlights<a class="headerlink" href="#live-qa-highlights" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>When should I use LangChain, LangGraph, or LlamaIndex?</td>
+<td>As a rough guide: LCEL for a mostly linear chain, LangGraph for explicit branching/loops/orchestration, and LlamaIndex for data ingestion/retrieval-heavy work. It is a heuristic, not a hard boundary.</td>
+</tr>
+<tr>
+<td>Are the cricket and badminton nodes agents?</td>
+<td>No. They are ordinary Python functions used to demonstrate graph nodes and routing.</td>
+</tr>
+<tr>
+<td>Does state update itself after a node runs?</td>
+<td>No. Nodes return updates; reducers determine whether each value is replaced or combined.</td>
+</tr>
+<tr>
+<td>Is graph state the same as long-term memory?</td>
+<td>No. State is the data carried through a graph run. A checkpointer can persist snapshots across calls; a separate store can hold cross-thread data.</td>
+</tr>
+<tr>
+<td>Can agent teams be built as tools or subagents?</td>
+<td>Both patterns are possible. Choose based on capability boundaries and context needs; the class did not establish one universal rule.</td>
+</tr>
+<tr>
+<td>What happens to chat context as the conversation grows?</td>
+<td>A simple message list grows unless the application manages it. Trimming or summarizing can control context, with a tradeoff in retained detail.</td>
+</tr>
+<tr>
+<td>What does <code>thread_id</code> do?</td>
+<td>It identifies which checkpointed conversation/run state to continue. It is not an access-control mechanism.</td>
+</tr>
+<tr>
+<td>How does a failed tool call recover?</td>
+<td>The discussion suggested surfacing errors and retrying with structured inputs, but did not build a complete recovery policy. Retries should be bounded and error-aware.</td>
+</tr>
+<tr>
+<td>Is LangGraph equivalent to AWS Bedrock AgentCore?</td>
+<td>The discussion treated them as different types of offerings; LangGraph is a graph-orchestration framework, while AgentCore is an AWS managed platform. The class did not provide a feature-by-feature comparison.</td>
+</tr>
+<tr>
+<td>Can DSPy or loop engineering be combined with LangGraph?</td>
+<td>Yes, they can be composed; the class did not demonstrate a specific integration.</td>
+</tr>
+<tr>
+<td>What voice-agent model/hosting option should I choose?</td>
+<td>No definitive recommendation was given. Local models and hosted GPU providers were mentioned as options, with no measured cost comparison.</td>
+</tr>
+<tr>
+<td>Does a ChatGPT subscription pay for API calls through Spring AI?</td>
+<td>No; API usage is billed separately from a chat subscription. The specific Spring AI setup was not resolved in class.</td>
+</tr>
+<tr>
+<td>Where can I find the agent design patterns?</td>
+<td>The instructor pointed students to the shared slide deck, repository, and documentation.</td>
+</tr>
+<tr>
+<td>Does the course include production RAG, such as reranking and semantic chunking?</td>
+<td>Yes. Divesh said a later production RAG module would cover retrieval improvements and document grading; it was not part of this LangGraph class.</td>
+</tr>
+<tr>
+<td>Can I use the LangChain/LangGraph documentation assistant?</td>
+<td>Yes. Divesh confirmed the documentation has an interactive AI chat feature.</td>
+</tr>
+<tr>
+<td>Will the course cover ADK or AG-UI?</td>
+<td>Divesh was unsure whether AG-UI was in the syllabus and suggested requesting it; it was not taught in this session.</td>
+</tr>
+<tr>
+<td>Can you replay the streaming section?</td>
+<td>The instructor said he would begin the following class with streaming again.</td>
+</tr>
+<tr>
+<td>Does a chat subscription cover API usage in Spring AI?</td>
+<td>No. API usage needs separate API billing. The quoted $5 estimate was informal and may change; the exact Spring AI/Grok integration was not verified in class.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="key-pointers-to-remember">Key Pointers to Remember<a class="headerlink" href="#key-pointers-to-remember" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A graph is explicit state plus node functions plus fixed or conditional edges.</li>
+<li>Nodes return partial updates; they do not mutate every state key automatically.</li>
+<li>Use reducers such as <code>add_messages</code> when updates should accumulate or merge.</li>
+<li><code>TypedDict</code> documents the expected dictionary shape but does not validate values at runtime.</li>
+<li>A compiled graph can be invoked or streamed; adding a checkpointer enables thread-scoped persistence.</li>
+<li>An in-memory checkpointer is a learning/demo choice, not durable storage.</li>
+<li>A route node need not be an LLM; begin with deterministic routing when that meets the requirement.</li>
+</ul>
+<h2 id="action-items-after-class-27">Action Items After Class 27<a class="headerlink" href="#action-items-after-class-27" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><input type="checkbox" disabled/> Read <code>01-langgraph-basics/1-simplegraph.ipynb</code> and trace each state update and conditional edge.</li>
+<li class="task-list-item"><input type="checkbox" disabled/> Run <code>2-chatbot.ipynb</code> with a valid local environment configuration; keep secrets out of source control.</li>
+<li class="task-list-item"><input type="checkbox" disabled/> Extend the sport router to use a constrained LLM route and test invalid/ambiguous outputs.</li>
+<li class="task-list-item"><input type="checkbox" disabled/> Review <code>04-workflows/3-Routing.ipynb</code> as a related structured-output example.</li>
+</ul>
+<hr />
+<p><em>Notes compiled from the full Class 27 transcript and the matching LangGraph notebooks and course materials — “LangGraph Foundations,” Production AI Engineering, Krish Naik Academy.</em></p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="Class_26_LangChain_RAG_HR_Assistant_Notes.html" class="btn btn-neutral float-left" title="26 · LangChain HR assistant"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="Class_28_LangGraph_Workflows_Notes.html" class="btn btn-neutral float-right" title="28 · LangGraph workflows">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/builtbyankit/production-ai-engineering-notes" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
+        </span>
+    
+    
+      <span><a href="Class_26_LangChain_RAG_HR_Assistant_Notes.html" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="Class_28_LangGraph_Workflows_Notes.html" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = ".";</script>
+    <script src="js/theme_extra.js"></script>
+    <script src="js/theme.js"></script>
+      <script src="assets/vendor/katex/katex.min.js"></script>
+      <script src="assets/vendor/mermaid/mermaid.min.js"></script>
+      <script src="javascripts/render.js"></script>
+      <script src="search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

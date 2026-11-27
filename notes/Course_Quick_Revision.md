@@ -1,6 +1,6 @@
 # Production AI / LLM Engineering — Quick Revision
 
-Key pointers from all 26 documented classes. Open the linked chapter for explanations, code, diagrams, Q&A, and practice actions.
+Key pointers from all 32 documented classes. Open the linked chapter for explanations, code, diagrams, Q&A, and practice actions.
 
 [Course index](Course_Notes_Index.md)
 
@@ -657,5 +657,86 @@ Key pointers from all 26 documented classes. Open the linked chapter for explana
 - Stored metadata does not help a model unless the retrieval or prompt path actually uses it.
 - A checkpointer stores thread state; summarization, authorization and durable multi-user storage require additional configuration.
 - Corpus size, retrieval size, prompt size, embedding cost and output cost are related but distinct quantities.
+
+---
+
+## Class 27: LangGraph Foundations - State, Nodes, Edges and Memory
+
+[Full class notes](Class_27_LangGraph_Foundations_Notes.md)
+
+- A graph is explicit state plus node functions plus fixed or conditional edges.
+- Nodes return partial updates; they do not mutate every state key automatically.
+- Use reducers such as `add_messages` when updates should accumulate or merge.
+- `TypedDict` documents the expected dictionary shape but does not validate values at runtime.
+- A compiled graph can be invoked or streamed; adding a checkpointer enables thread-scoped persistence.
+- An in-memory checkpointer is a learning/demo choice, not durable storage.
+- A route node need not be an LLM; begin with deterministic routing when that meets the requirement.
+
+---
+
+## Class 28: LangGraph Workflows - Agents, Memory and Subgraphs
+
+[Full class notes](Class_28_LangGraph_Workflows_Notes.md)
+
+- LCEL is convenient for prompt → model → parser pipelines; `.batch()` reuses the same chain across inputs.
+- `@traceable` groups child calls for inspection; traces are diagnostic evidence, not output validation.
+- A tool’s description and system prompt guide selection but do not enforce authorization.
+- `InMemorySaver` is process-local; persistent checkpointers are needed for state that must survive restarts.
+- `thread_id` identifies a conversation checkpoint; authorization must be implemented separately.
+- Summarization reduces context size but can lose details; preserve critical facts explicitly.
+- Multi-agent review loops need a stopping condition and bounded iterations.
+- Subgraphs make reusable workflow boundaries; synthetic examples do not authorize real-world actions.
+- The live class covered examples 1–7; the notebook’s evaluation example was deferred.
+
+---
+
+## Class 29: General Discussion and Course Roadmap
+
+[Full class notes](Class_29_General_Discussion_Notes.md)
+
+- The next announced class begins LlamaIndex; the instructor expected several sessions for that module.
+- Treat the remaining curriculum sequence as tentative. Text-to-SQL, multimodal RAG, retrieval improvements, fine-tuning, and deployment were planned for later.
+- Select vector stores and embedding dimensions by workload requirements and measured trade-offs.
+- Keep retrieval architecture, model architecture, attention kernels, and tool/API interfaces conceptually distinct.
+- This recording is a discussion record, not a technical implementation lesson. It contains no supplied code artifact.
+
+---
+
+## Class 30: LlamaIndex Foundations, Chunking and Retrieval
+
+[Full class notes](Class_30_LlamaIndex_Foundations_Notes.md)
+
+- Start with a simple sentence splitter and inspect real nodes before adopting semantic splitting.
+- Treat chunk size, overlap, top-k, embedding model, and response synthesis as jointly tunable parameters.
+- Inspect retrieved source nodes before trying to fix a generated answer.
+- Keep provenance and original content accessible in a backend-appropriate schema.
+- Do not assume node relationships cause automatic context expansion.
+- Separate prepared notebook examples from what the live class actually executed.
+- Keep API keys in environment configuration and out of notebooks, transcripts, and published notes.
+
+---
+
+## Class 31: LlamaIndex Hybrid Retrieval and Fusion
+
+[Full class notes](Class_31_LlamaIndex_Hybrid_Retrieval_and_Fusion_Notes.md)
+
+- RRF is rank-based; RSF uses normalized scores. Do not use the terms interchangeably.
+- The manually weighted score example was a toy demonstration, not the formal RSF implementation.
+- Join dense and sparse candidates using document identity, never list position.
+- Keep embedding dimensions/models compatible within an index and treat ACLs as an application/deployment design requirement.
+- Tune fusion and retriever weights against representative queries; the instructor’s dense-heavy weighting was a heuristic.
+
+---
+
+## Class 32: LlamaIndex Reranking and RAG Evaluation
+
+[Full class notes](Class_32_LlamaIndex_Reranking_and_RAG_Evaluation_Notes.md)
+
+- Retrieval finds a candidate set; reranking reorders only candidates it receives.
+- A reranker score is a ranking signal, not automatically a calibrated probability.
+- Parsing and chunking quality constrain downstream retrieval and reranking quality.
+- Faithfulness, response relevancy, context precision/recall, entity recall, and noise sensitivity measure different behaviors.
+- LLM-as-judge scores are evaluator-dependent; pin versions, calibrate, and inspect examples.
+- Reranking trades extra cost/latency for potentially better ordering. Measure the tradeoff on representative data.
 
 ---

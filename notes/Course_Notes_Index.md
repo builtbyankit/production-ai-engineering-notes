@@ -1,9 +1,9 @@
 # Production AI / LLM Engineering — Course Notes
 
 **Provider:** Krish Naik Academy
-**Released classes documented:** 26 · 19 July 2026–25 October 2026
-**Recording lengths:** approximately 93 hours 57 minutes
-**Collection:** 1110 live Q&A entries · 103 diagrams
+**Released classes documented:** 32 · 19 July 2026–22 November 2026
+**Recording lengths:** approximately 111 hours 4 minutes
+**Collection:** 1174 live Q&A entries · 107 diagrams
 
 [Course dashboard](https://learn.krishnaikacademy.com/web/courses/details/6a16f8935e281281cd6b1128) · [Instructor resource hub](https://krishnaikacademy.notion.site/Production-AI-Engineering-3a8eba9593d080d7b876e8ced7d541f1)
 
@@ -41,10 +41,16 @@ This collection covers the available recordings documented through the latest se
 | 24 | 18 Oct 2026 | [LLM Scaling Laws - Model Size, Data and Compute](Class_24_LLM_Scaling_Laws_Notes.md) | 1hr 34min 22s |
 | 25 | 24 Oct 2026 | [AI Application Engineering and RAG Foundations](Class_25_AI_Application_Engineering_and_RAG_Foundations_Notes.md) | 2hr 48min 40s |
 | 26 | 25 Oct 2026 | [Building a LangChain RAG HR Assistant](Class_26_LangChain_RAG_HR_Assistant_Notes.md) | 3hr 17min 5s |
+| 27 | 31 Oct 2026 | [LangGraph Foundations - State, Nodes, Edges and Memory](Class_27_LangGraph_Foundations_Notes.md) | 2hr 50min 34s |
+| 28 | 1 Nov 2026 | [LangGraph Workflows - Agents, Memory and Subgraphs](Class_28_LangGraph_Workflows_Notes.md) | 2hr 59min 44s |
+| 29 | 14 Nov 2026 | [General Discussion and Course Roadmap](Class_29_General_Discussion_Notes.md) | 53min 58s |
+| 30 | 15 Nov 2026 | [LlamaIndex Foundations, Chunking and Retrieval](Class_30_LlamaIndex_Foundations_Notes.md) | 3hr 17min 10s |
+| 31 | 21 Nov 2026 | [LlamaIndex Hybrid Retrieval and Fusion](Class_31_LlamaIndex_Hybrid_Retrieval_and_Fusion_Notes.md) | 3hr 22min 02s |
+| 32 | 22 Nov 2026 | [LlamaIndex Reranking and RAG Evaluation](Class_32_LlamaIndex_Reranking_and_RAG_Evaluation_Notes.md) | 3hr 43min 26s |
 
 ## Preparation resources
 
-The three prerequisite entries in the dashboard are external preparation resources. Their links are kept here alongside the 26 live-class notes.
+The three prerequisite entries in the dashboard are external preparation resources. Their links are kept here alongside the 32 live-class notes.
 
 - [Python prerequisites playlist](https://www.youtube.com/watch?v=bPrmA1SEN2k&list=PLZoTAELRMXVNUL99R4bDlVYsncUNvwUBB)
 - [Complete Machine Learning NLP One Shot](https://www.youtube.com/watch?v=ENLEjGozrio)

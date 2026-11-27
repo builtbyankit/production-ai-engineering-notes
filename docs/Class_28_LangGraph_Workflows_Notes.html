@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://builtbyankit.github.io/production-ai-engineering-notes/Class_28_LangGraph_Workflows_Notes.html" />
+      <link rel="shortcut icon" href="img/favicon.ico" />
+    <title>28 · LangGraph workflows - Production AI Engineering Notes</title>
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/theme_extra.css" />
+        <link href="assets/vendor/katex/katex.min.css" rel="stylesheet" />
+        <link href="stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "28 \u00b7 LangGraph workflows";
+        var mkdocs_page_input_path = "Class_28_LangGraph_Workflows_Notes.md";
+        var mkdocs_page_url = "/production-ai-engineering-notes/Class_28_LangGraph_Workflows_Notes.html";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+    <![endif]--> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="index.html" class="icon icon-home"> Production AI Engineering Notes
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="./search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="index.html">Course overview</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Foundations</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_01_Induction_and_Course_Roadmap_Notes.html">01 · Induction and course roadmap</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_02_Software_Setup_Notes.html">02 · Software setup</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_03_PyTorch_Fundamentals_Notes.html">03 · PyTorch fundamentals</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Transformers</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_04_Transformers_101_Part_1_Notes.html">04 · Transformers 101, part 1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_05_Transformers_101_Part_2_Notes.html">05 · Transformers 101, part 2</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_06_Multi_Head_Attention_Notes.html">06 · Multi-head attention</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_07_Transformer_Architecture_Notes.html">07 · Transformer architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_08_Annotated_Transformer_Implementation_Notes.html">08 · Transformer implementation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_09_Transformer_Training_Notes.html">09 · Transformer training</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_10_Transformer_Training_and_Inference_Notes.html">10 · Training and inference</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Tokenization</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_11_Tokenization_Foundations_Notes.html">11 · Tokenization foundations</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_12_Subword_Tokenization_Notes.html">12 · Subword tokenization</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_13_Custom_Domain_Tokenization_Notes.html">13 · Custom domain tokenization</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_14_Offset_Mapping_and_Prompting_Notes.html">14 · Offset mapping and prompting</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Prompting and structure</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_15_Prompt_Engineering_Notes.html">15 · Prompt engineering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_16_Structured_Generation_Notes.html">16 · Structured generation</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">DSPy</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_17_DSPy_Part_1_Notes.html">17 · DSPy, part 1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_18_DSPy_Part_2_Notes.html">18 · DSPy, part 2</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Fine-tuning and inference</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_19_Fine_Tuning_Transformer_Architectures_Notes.html">19 · Fine-tuning architectures</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_20_KV_Cache_Notes.html">20 · KV cache</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_21_Attention_Variants_Notes.html">21 · Attention variants</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_22_MLA_and_RoPE_Notes.html">22 · MLA and RoPE</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_23_FlashAttention_and_PyTorch_SDPA_Notes.html">23 · FlashAttention and SDPA</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Model scaling</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_24_LLM_Scaling_Laws_Notes.html">24 · Scaling laws</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">RAG and agents</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="Class_25_AI_Application_Engineering_and_RAG_Foundations_Notes.html">25 · Application engineering and RAG</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_26_LangChain_RAG_HR_Assistant_Notes.html">26 · LangChain HR assistant</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_27_LangGraph_Foundations_Notes.html">27 · LangGraph foundations</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">28 · LangGraph workflows</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#production-ai-llm-engineering-krish-naik-academy">Production AI / LLM Engineering | Krish Naik Academy</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#quick-updates">Quick Updates</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#langchain-langgraph-and-langsmith-recap">LangChain, LangGraph and LangSmith recap</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#example-12-tracing-and-earnings-summaries-with-lcel">Example 1–2: Tracing and earnings summaries with LCEL</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#example-3-expense-policy-assistant">Example 3: Expense policy assistant</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#example-4-technical-support-triage-with-tools-and-memory">Example 4: Technical-support triage with tools and memory</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#example-5-summarization-middleware-for-long-conversations">Example 5: Summarization middleware for long conversations</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#example-6-researcher-writer-and-reviewer-graph">Example 6: Researcher, writer and reviewer graph</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#example-7-ticket-routing-and-subgraphs">Example 7: Ticket routing and subgraphs</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#whats-next">What's Next</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#live-qa-highlights">Live Q&amp;A Highlights</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#key-pointers-to-remember">Key Pointers to Remember</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#action-items-after-class-28">Action Items After Class 28</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_29_General_Discussion_Notes.html">29 · General discussion</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_30_LlamaIndex_Foundations_Notes.html">30 · LlamaIndex foundations</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_31_LlamaIndex_Hybrid_Retrieval_and_Fusion_Notes.html">31 · Hybrid retrieval and fusion</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_32_LlamaIndex_Reranking_and_RAG_Evaluation_Notes.html">32 · Reranking and RAG evaluation</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="Course_Quick_Revision.html">Quick revision</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="downloads.html">Downloads</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Production AI Engineering Notes</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="index.html" class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">RAG and agents</li>
+      <li class="breadcrumb-item active">28 · LangGraph workflows</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="class-28-langgraph-in-practice-workflows-agents-memory-and-subgraphs">Class 28: LangGraph in Practice — Workflows, Agents, Memory and Subgraphs<a class="headerlink" href="#class-28-langgraph-in-practice-workflows-agents-memory-and-subgraphs" title="Permanent link">&para;</a></h1>
+<h3 id="production-ai-llm-engineering-krish-naik-academy">Production AI / LLM Engineering | Krish Naik Academy<a class="headerlink" href="#production-ai-llm-engineering-krish-naik-academy" title="Permanent link">&para;</a></h3>
+<p><strong>Mentor:</strong> Divesh Jadhwani<br>
+<strong>Duration:</strong> 2hr 59min 44s | <strong>Session:</strong> Class 28 - 1 November 2026
+<strong>Recording:</strong> <a href="https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6ae7ffdf8b0d64559412b8d5">Course recording</a></p>
+<hr />
+<h2 id="quick-updates">Quick Updates<a class="headerlink" href="#quick-updates" title="Permanent link">&para;</a></h2>
+<p>This session used the instructor’s <code>d-hackmt/langgraph-life</code> repository, especially <code>08-end to end/everything_langchain_langgraph.ipynb</code> and its mock files under <code>08-end to end/data/</code>. The notebook contains eight examples; the transcript demonstrated examples 1–7. Dataset/evaluation work in example 8 was not reached. All company and ticket data in the examples are synthetic.</p>
+<h2 id="langchain-langgraph-and-langsmith-recap">LangChain, LangGraph and LangSmith recap<a class="headerlink" href="#langchain-langgraph-and-langsmith-recap" title="Permanent link">&para;</a></h2>
+<p>Divesh framed the tools as complementary: LCEL composes linear prompt/model/parser steps, LangGraph models explicit stateful workflow control, and LangSmith captures traces for inspection. A trace can show nested calls and latency; do not infer that tracing alone validates answer quality or makes an application safe.</p>
+<h2 id="example-12-tracing-and-earnings-summaries-with-lcel">Example 1–2: Tracing and earnings summaries with LCEL<a class="headerlink" href="#example-12-tracing-and-earnings-summaries-with-lcel" title="Permanent link">&para;</a></h2>
+<p>The notebook configures LangSmith tracing through environment variables and wraps each example in <code>@traceable</code> so internal model/agent calls appear beneath a parent run. Never commit actual API keys; the notebook uses placeholders and checks whether required configuration exists.</p>
+<p>The earnings example loads mock quarterly reports, builds a prompt requiring two concise bullets, invokes <code>gpt-4.1-mini</code>, and parses text. <code>prompt | model | parser</code> composes the pipeline; <code>.batch()</code> applies the same chain to several reports. Tracing makes execution inspectable, while the prompt/output still need application-level validation.</p>
+<div class="highlight"><pre><span></span><code><span class="n">chain</span> <span class="o">=</span> <span class="n">prompt</span> <span class="o">|</span> <span class="n">model</span> <span class="o">|</span> <span class="n">parser</span>
+
+<span class="n">result</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">&quot;report&quot;</span><span class="p">:</span> <span class="n">report_text</span><span class="p">})</span>
+<span class="n">results</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">batch</span><span class="p">([{</span><span class="s2">&quot;report&quot;</span><span class="p">:</span> <span class="n">report</span><span class="p">}</span> <span class="k">for</span> <span class="n">report</span> <span class="ow">in</span> <span class="n">reports</span><span class="p">])</span>
+</code></pre></div>
+<h2 id="example-3-expense-policy-assistant">Example 3: Expense policy assistant<a class="headerlink" href="#example-3-expense-policy-assistant" title="Permanent link">&para;</a></h2>
+<p>A <code>create_agent</code> call uses a system prompt and no tools to answer questions against a supplied expense policy. The demo asks about a taxi ride, a parking ticket, and meal costs. This is a prompt-grounded example, not a secure approval system: a real policy workflow would need authoritative policy retrieval, validation, identity/role checks, and a human approval path for consequential decisions.</p>
+<h2 id="example-4-technical-support-triage-with-tools-and-memory">Example 4: Technical-support triage with tools and memory<a class="headerlink" href="#example-4-technical-support-triage-with-tools-and-memory" title="Permanent link">&para;</a></h2>
+<p>The support agent has two tools: a keyword-based local knowledge-base lookup and Exa public-web search. Tool docstrings describe their intended use; the system prompt tells the agent to check internal material first and use public search for standards or third-party documentation. The transcript shows the agent answering multiple turns under a shared thread ID.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langgraph.checkpoint.memory</span><span class="w"> </span><span class="kn">import</span> <span class="n">InMemorySaver</span>
+
+<span class="n">support_memory</span> <span class="o">=</span> <span class="n">InMemorySaver</span><span class="p">()</span>  <span class="c1"># keeps messages in RAM; use a database saver in production</span>
+
+<span class="n">support_agent</span> <span class="o">=</span> <span class="n">create_agent</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">&quot;support_agent&quot;</span><span class="p">,</span>
+    <span class="n">model</span><span class="o">=</span><span class="n">MODEL_NAME</span><span class="p">,</span>
+    <span class="n">tools</span><span class="o">=</span><span class="p">[</span><span class="n">lookup_knowledge_base</span><span class="p">,</span> <span class="n">search_web</span><span class="p">],</span>
+    <span class="n">checkpointer</span><span class="o">=</span><span class="n">support_memory</span><span class="p">,</span>
+    <span class="n">system_prompt</span><span class="o">=</span><span class="p">(</span>
+        <span class="s2">&quot;You are an expert technical support assistant for Northwind Cloud. &quot;</span>
+        <span class="s2">&quot;Check the internal knowledge base first. Use web search only for public standards or third-party docs. &quot;</span>
+        <span class="s2">&quot;Keep answers short and practical.&quot;</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+</code></pre></div>
+<p>An in-memory checkpointer is reset when its process ends. The <code>thread_id</code> selects thread-scoped checkpoint state, but it does not authorize a user to access that thread. Durable applications need persistent storage and their own authentication/access-control checks (<a href="https://docs.langchain.com/oss/python/langgraph/persistence">LangGraph persistence</a>). The keyword lookup is intentionally simple and should not be mistaken for semantic retrieval.</p>
+<h2 id="example-5-summarization-middleware-for-long-conversations">Example 5: Summarization middleware for long conversations<a class="headerlink" href="#example-5-summarization-middleware-for-long-conversations" title="Permanent link">&para;</a></h2>
+<p>The example passes a long mock support conversation through an agent using <code>SummarizationMiddleware</code>. The notebook’s actual settings trigger summarization at roughly 1,000 tokens and preserve the last six messages verbatim:</p>
+<div class="highlight"><pre><span></span><code><span class="n">SummarizationMiddleware</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="n">MODEL_NAME</span><span class="p">,</span>
+    <span class="n">trigger</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;tokens&quot;</span><span class="p">,</span> <span class="mi">1000</span><span class="p">),</span>
+    <span class="n">keep</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;messages&quot;</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span>
+<span class="p">)</span>
+</code></pre></div>
+<p>This is a configured threshold for this demonstration, not a universal model limit. Middleware manages the context sent through the agent; the summary can omit details, so critical identifiers or instructions may need structured storage and verification. The current official middleware reference describes summarization as reducing conversation history near token limits (<a href="https://docs.langchain.com/oss/python/langchain/middleware/built-in#summarization">Summarization middleware</a>).</p>
+<h2 id="example-6-researcher-writer-and-reviewer-graph">Example 6: Researcher, writer and reviewer graph<a class="headerlink" href="#example-6-researcher-writer-and-reviewer-graph" title="Permanent link">&para;</a></h2>
+<p>A multi-agent workflow carries a topic, research notes, draft, reviewer feedback, and revision count through a <code>StateGraph</code>. The researcher uses Exa search, the writer creates a short release-note draft, and the reviewer returns a structured approval/feedback result. A conditional edge either ends the run or sends the work back to the writer. The agents are represented as graph nodes; the loop makes review explicit and observable.</p>
+<pre class="mermaid"><code>flowchart LR
+    S([START]) --&gt; R[Researcher: gather sources]
+    R --&gt; W[Writer: draft release note]
+    W --&gt; V[Reviewer: approve or give feedback]
+    V --&gt;|approved| E([END])
+    V --&gt;|needs revision| W</code></pre>
+<p>The class demo used a release-note topic and a short draft constraint (under 200 words). The loop is not proof of correctness: production use needs source citations, bounded retries, stopping criteria, and checks for unsupported claims. A separate YouTube-to-blog story was an illustrative product concept, not the implemented pipeline in this notebook.</p>
+<h2 id="example-7-ticket-routing-and-subgraphs">Example 7: Ticket routing and subgraphs<a class="headerlink" href="#example-7-ticket-routing-and-subgraphs" title="Permanent link">&para;</a></h2>
+<p>The ticket example classifies synthetic customer-support issues into how-to, technical, or billing categories, creates a draft response, and routes billing work through a dedicated subgraph. The parent workflow handles classification/priority and invokes the billing graph as a node; the notebook also illustrates two ways to stream nested subgraph activity. LangSmith traces expose the nested run structure.</p>
+<p>A live notebook-order issue caused a tool lookup error; rerunning the relevant cell after restoring the kernel state resolved the immediate demo. This is a reminder that notebook outputs depend on execution order and runtime state. The sample’s “refund” decision is generated demo logic; it is not a real authorization or payment action. Evaluation datasets and quality scoring appear in the repository notebook but were not covered in the transcript.</p>
+<h2 id="whats-next">What's Next<a class="headerlink" href="#whats-next" title="Permanent link">&para;</a></h2>
+<p>The instructor indicated that LangGraph would continue with more workflow patterns, then move toward human-in-the-loop flows, RAG, and multimodal use cases. Quality evaluation was present in the supplied end-to-end notebook but deferred from this live session.</p>
+<h2 id="live-qa-highlights">Live Q&amp;A Highlights<a class="headerlink" href="#live-qa-highlights" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Can a LangGraph system also use RAG?</td>
+<td>Yes. Retrieval can be a tool or graph node; the class did not build a RAG variant here.</td>
+</tr>
+<tr>
+<td>Where should retry logic live?</td>
+<td>The response mentioned an LLM gateway, but retry policy can also live in middleware, a client, or explicit graph control. Match retry behavior to the failure type and bound attempts.</td>
+</tr>
+<tr>
+<td>Why does the release-note team not use memory?</td>
+<td>It handles a one-off topic in one workflow run; state carries the needed intermediate results. A checkpointer is useful when a conversation must resume across turns or interruptions.</td>
+</tr>
+<tr>
+<td>Can a local model be traced with LangSmith?</td>
+<td>The instructor distinguished LangSmith from Langfuse and noted that traces can be sent to a hosted service even when inference is local. Consider what prompts and outputs leave the machine; the exchange did not establish a self-hosted LangSmith setup.</td>
+</tr>
+<tr>
+<td>How do I expose an agent over REST?</td>
+<td>A REST service can wrap the agent, for example behind a FastAPI application. The class did not implement the endpoint or discuss auth/rate limits.</td>
+</tr>
+<tr>
+<td>Is there a separate researcher tool?</td>
+<td>In this demo, research is a graph role that calls the Exa search tool; “researcher” is not itself a built-in tool.</td>
+</tr>
+<tr>
+<td>How are skills different from agents?</td>
+<td>The question was deferred; no concrete distinction was taught in this session.</td>
+</tr>
+<tr>
+<td>How could AI reduce organizational issues by 40%?</td>
+<td>The prompt lacked enough context to design or measure a solution. The suggestion was to analyze incident data first and define the target and evaluation method.</td>
+</tr>
+<tr>
+<td>What is one practical internal support design for reducing repeat issues?</td>
+<td>A student described routing employees to an internal-doc RAG assistant, directing unresolved cases to tickets, and holding regular office hours. It was an experience shared in Q&amp;A, not a measured result from the class.</td>
+</tr>
+<tr>
+<td>What is the role of LLMs in humanoid robotics?</td>
+<td>The answer emphasized computer vision/perception and real-time multimodal inputs; an LLM may support voice interaction but is not a substitute for control/perception systems.</td>
+</tr>
+<tr>
+<td>Can one-off multi-agent work skip persistence?</td>
+<td>Yes, if all needed information is in the active graph state and no resume or cross-turn continuity is required. Persistence is a design choice, not a mandatory property of every agent.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="key-pointers-to-remember">Key Pointers to Remember<a class="headerlink" href="#key-pointers-to-remember" title="Permanent link">&para;</a></h2>
+<ul>
+<li>LCEL is convenient for prompt → model → parser pipelines; <code>.batch()</code> reuses the same chain across inputs.</li>
+<li><code>@traceable</code> groups child calls for inspection; traces are diagnostic evidence, not output validation.</li>
+<li>A tool’s description and system prompt guide selection but do not enforce authorization.</li>
+<li><code>InMemorySaver</code> is process-local; persistent checkpointers are needed for state that must survive restarts.</li>
+<li><code>thread_id</code> identifies a conversation checkpoint; authorization must be implemented separately.</li>
+<li>Summarization reduces context size but can lose details; preserve critical facts explicitly.</li>
+<li>Multi-agent review loops need a stopping condition and bounded iterations.</li>
+<li>Subgraphs make reusable workflow boundaries; synthetic examples do not authorize real-world actions.</li>
+<li>The live class covered examples 1–7; the notebook’s evaluation example was deferred.</li>
+</ul>
+<h2 id="action-items-after-class-28">Action Items After Class 28<a class="headerlink" href="#action-items-after-class-28" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><input type="checkbox" disabled/> Run the earnings chain and compare <code>.invoke()</code> with <code>.batch()</code>.</li>
+<li class="task-list-item"><input type="checkbox" disabled/> Inspect the mock expense policy and identify what a production approval workflow would still require.</li>
+<li class="task-list-item"><input type="checkbox" disabled/> Run the support-agent example with two turns under the same configured thread ID; then restart the process and observe the in-memory limitation.</li>
+<li class="task-list-item"><input type="checkbox" disabled/> Inspect the summarization output and verify that key support facts survive compression.</li>
+<li class="task-list-item"><input type="checkbox" disabled/> Add a maximum revision count and source-grounding checks to the reviewer loop.</li>
+<li class="task-list-item"><input type="checkbox" disabled/> Review both subgraph integration patterns and the nested streaming example.</li>
+<li class="task-list-item"><input type="checkbox" disabled/> Treat example 8 (LangSmith dataset/evaluation) as follow-up material, not class coverage.</li>
+</ul>
+<hr />
+<p><em>Notes compiled from the full Class 28 transcript and the matching <code>everything_langchain_langgraph.ipynb</code> notebook and data files — “LangGraph in Practice,” Production AI Engineering, Krish Naik Academy.</em></p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="Class_27_LangGraph_Foundations_Notes.html" class="btn btn-neutral float-left" title="27 · LangGraph foundations"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="Class_29_General_Discussion_Notes.html" class="btn btn-neutral float-right" title="29 · General discussion">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/builtbyankit/production-ai-engineering-notes" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
+        </span>
+    
+    
+      <span><a href="Class_27_LangGraph_Foundations_Notes.html" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="Class_29_General_Discussion_Notes.html" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = ".";</script>
+    <script src="js/theme_extra.js"></script>
+    <script src="js/theme.js"></script>
+      <script src="assets/vendor/katex/katex.min.js"></script>
+      <script src="assets/vendor/mermaid/mermaid.min.js"></script>
+      <script src="javascripts/render.js"></script>
+      <script src="search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

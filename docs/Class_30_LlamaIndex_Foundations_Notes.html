@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://builtbyankit.github.io/production-ai-engineering-notes/Class_30_LlamaIndex_Foundations_Notes.html" />
+      <link rel="shortcut icon" href="img/favicon.ico" />
+    <title>30 · LlamaIndex foundations - Production AI Engineering Notes</title>
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/theme_extra.css" />
+        <link href="assets/vendor/katex/katex.min.css" rel="stylesheet" />
+        <link href="stylesheets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "30 \u00b7 LlamaIndex foundations";
+        var mkdocs_page_input_path = "Class_30_LlamaIndex_Foundations_Notes.md";
+        var mkdocs_page_url = "/production-ai-engineering-notes/Class_30_LlamaIndex_Foundations_Notes.html";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+    <![endif]--> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="index.html" class="icon icon-home"> Production AI Engineering Notes
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="./search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="index.html">Course overview</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Foundations</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_01_Induction_and_Course_Roadmap_Notes.html">01 · Induction and course roadmap</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_02_Software_Setup_Notes.html">02 · Software setup</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_03_PyTorch_Fundamentals_Notes.html">03 · PyTorch fundamentals</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Transformers</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_04_Transformers_101_Part_1_Notes.html">04 · Transformers 101, part 1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_05_Transformers_101_Part_2_Notes.html">05 · Transformers 101, part 2</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_06_Multi_Head_Attention_Notes.html">06 · Multi-head attention</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_07_Transformer_Architecture_Notes.html">07 · Transformer architecture</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_08_Annotated_Transformer_Implementation_Notes.html">08 · Transformer implementation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_09_Transformer_Training_Notes.html">09 · Transformer training</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_10_Transformer_Training_and_Inference_Notes.html">10 · Training and inference</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Tokenization</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_11_Tokenization_Foundations_Notes.html">11 · Tokenization foundations</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_12_Subword_Tokenization_Notes.html">12 · Subword tokenization</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_13_Custom_Domain_Tokenization_Notes.html">13 · Custom domain tokenization</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_14_Offset_Mapping_and_Prompting_Notes.html">14 · Offset mapping and prompting</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Prompting and structure</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_15_Prompt_Engineering_Notes.html">15 · Prompt engineering</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_16_Structured_Generation_Notes.html">16 · Structured generation</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">DSPy</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_17_DSPy_Part_1_Notes.html">17 · DSPy, part 1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_18_DSPy_Part_2_Notes.html">18 · DSPy, part 2</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Fine-tuning and inference</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_19_Fine_Tuning_Transformer_Architectures_Notes.html">19 · Fine-tuning architectures</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_20_KV_Cache_Notes.html">20 · KV cache</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_21_Attention_Variants_Notes.html">21 · Attention variants</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_22_MLA_and_RoPE_Notes.html">22 · MLA and RoPE</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_23_FlashAttention_and_PyTorch_SDPA_Notes.html">23 · FlashAttention and SDPA</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Model scaling</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_24_LLM_Scaling_Laws_Notes.html">24 · Scaling laws</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">RAG and agents</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="Class_25_AI_Application_Engineering_and_RAG_Foundations_Notes.html">25 · Application engineering and RAG</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_26_LangChain_RAG_HR_Assistant_Notes.html">26 · LangChain HR assistant</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_27_LangGraph_Foundations_Notes.html">27 · LangGraph foundations</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_28_LangGraph_Workflows_Notes.html">28 · LangGraph workflows</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_29_General_Discussion_Notes.html">29 · General discussion</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">30 · LlamaIndex foundations</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#session-summary">Session summary</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#quick-updates">Quick Updates</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#whats-next">What's Next</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#llamaindex-concepts">LlamaIndex concepts</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#documents-nodes-and-indexes">Documents, nodes, and indexes</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#settings">Settings</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#build-a-small-index-and-query-it">Build a small index and query it</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#response-synthesis-modes">Response synthesis modes</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#loading-and-chunking-documents">Loading and chunking documents</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#chunk-size-and-cost">Chunk size and cost</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#metadata-extraction-and-node-relationships">Metadata, extraction, and node relationships</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#ingestion-pipelines">Ingestion pipelines</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#what-was-not-completed-in-this-recording">What was not completed in this recording</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#live-qa-highlights">Live Q&amp;A Highlights</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#detailed-answers-and-follow-ups">Detailed answers and follow-ups</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#does-open-knowledge-format-okf-work-for-rag-at-scale">Does Open Knowledge Format (OKF) work for RAG at scale?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#when-will-image-extraction-and-evaluation-be-covered">When will image extraction and evaluation be covered?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#does-metadata-make-chunks-more-accurate-can-okf-work-with-mcp">Does metadata make chunks more accurate? Can OKF work with MCP?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#can-multiple-documents-share-metadata-how-should-duplicates-be-detected">Can multiple documents share metadata? How should duplicates be detected?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#what-is-stored-with-each-vector">What is stored with each vector?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#what-are-faithfulnessgroundedness-measures-and-when-will-evaluation-be-taught">What are faithfulness/groundedness measures, and when will evaluation be taught?</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#key-pointers-to-remember">Key Pointers to Remember</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#action-items-after-class-30">Action Items After Class 30</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#source-and-scope-notes">Source and scope notes</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_31_LlamaIndex_Hybrid_Retrieval_and_Fusion_Notes.html">31 · Hybrid retrieval and fusion</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="Class_32_LlamaIndex_Reranking_and_RAG_Evaluation_Notes.html">32 · Reranking and RAG evaluation</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="Course_Quick_Revision.html">Quick revision</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="downloads.html">Downloads</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Production AI Engineering Notes</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="index.html" class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">RAG and agents</li>
+      <li class="breadcrumb-item active">30 · LlamaIndex foundations</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="class-30-llamaindex-foundations-chunking-and-retrieval">Class 30: LlamaIndex Foundations, Chunking, and Retrieval<a class="headerlink" href="#class-30-llamaindex-foundations-chunking-and-retrieval" title="Permanent link">&para;</a></h1>
+<p><strong>Date:</strong> 15 November 2026<br>
+<strong>Recording:</strong> <a href="https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6afa1105af46f5f3df295f13">Watch LlamaIndex</a><br>
+<strong>Instructor:</strong> Krish Naik<br>
+<strong>Duration:</strong> 3 hr 17 min 10 sec</p>
+<h2 id="session-summary">Session summary<a class="headerlink" href="#session-summary" title="Permanent link">&para;</a></h2>
+<p>This session introduced LlamaIndex as a framework for preparing external data for LLM applications and retrieving relevant context at query time. The class moved through the document-to-node-to-index flow, global defaults, vector indexing, query engines, chunking, metadata, relationships, and ingestion pipelines. It used small sample documents and a PDF example. Persistent vector stores and more advanced retrieval were left for later sessions.</p>
+<p>The high-level pipeline is:</p>
+<div class="highlight"><pre><span></span><code>Source data → Documents → Nodes (chunks + metadata) → Index/retriever
+                                                Query → retrieved nodes
+                                                retrieved context → response synthesis
+</code></pre></div>
+<p>The stages are separable. Ingestion prepares and indexes content; a retriever selects candidate nodes for a query; a response synthesizer or query engine can then use an LLM to produce an answer. A direct retriever call does not itself require generation.</p>
+<h2 id="quick-updates">Quick Updates<a class="headerlink" href="#quick-updates" title="Permanent link">&para;</a></h2>
+<ul>
+<li>LlamaIndex was introduced through the Document → Node → Index → Retrieval → Response flow.</li>
+<li>The live class covered settings, basic vector indexing/querying, document loading, chunking, metadata, node relationships, and ingestion pipelines.</li>
+<li>Retrieval and response synthesis are separable; direct retrieval does not generate an answer.</li>
+<li>Persistence, hybrid retrieval, reranking, evaluation, and multimodal extraction were deferred or supplementary.</li>
+</ul>
+<h2 id="whats-next">What's Next<a class="headerlink" href="#whats-next" title="Permanent link">&para;</a></h2>
+<p>The instructor said persistent storage and more retrieval approaches would follow. Hybrid search, reranking, and later evaluation/multimodal material were on the roadmap. The supplementary evaluation notebook is an exercise outline, not completed class results; no chunk-size winner or measured score was established here.</p>
+<h2 id="llamaindex-concepts">LlamaIndex concepts<a class="headerlink" href="#llamaindex-concepts" title="Permanent link">&para;</a></h2>
+<h3 id="documents-nodes-and-indexes">Documents, nodes, and indexes<a class="headerlink" href="#documents-nodes-and-indexes" title="Permanent link">&para;</a></h3>
+<p>A <code>Document</code> is a source-level container with text and metadata. A <code>Node</code> is a smaller unit derived from a document, commonly a chunk used for embedding and retrieval. Nodes can retain source metadata and relationships. An index organizes nodes for a retrieval or query strategy.</p>
+<p>The class compared these ideas to familiar LangChain abstractions: a data loader corresponds broadly to a LlamaIndex reader, text chunks to nodes, and a retriever/query engine to retrieval and answer construction. The mapping is conceptual, not a one-to-one API equivalence.</p>
+<p><code>VectorStoreIndex.from_documents(...)</code> can take documents through node parsing, embedding, and indexing using configured defaults. In the starter example, the default vector store is in-memory, which is useful for a demonstration but does not survive process termination unless persistence or an external vector database is configured.</p>
+<h3 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">&para;</a></h3>
+<p>The class demonstrated the <code>Settings</code> object for default LLM, embedding model, node parser, and chunk settings. This centralizes defaults; individual components can still receive explicit settings. The starter notebook contains an example configuration:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Settings</span><span class="o">.</span><span class="n">llm</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-5-nano&quot;</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+<span class="n">Settings</span><span class="o">.</span><span class="n">embed_model</span> <span class="o">=</span> <span class="n">OpenAIEmbedding</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;text-embedding-3-small&quot;</span><span class="p">,</span>
+    <span class="n">dimensions</span><span class="o">=</span><span class="mi">1536</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">Settings</span><span class="o">.</span><span class="n">chunk_size</span> <span class="o">=</span> <span class="mi">1024</span>
+<span class="n">Settings</span><span class="o">.</span><span class="n">chunk_overlap</span> <span class="o">=</span> <span class="mi">200</span>
+<span class="n">Settings</span><span class="o">.</span><span class="n">node_parser</span> <span class="o">=</span> <span class="n">SentenceSplitter</span><span class="p">(</span>
+    <span class="n">chunk_size</span><span class="o">=</span><span class="n">Settings</span><span class="o">.</span><span class="n">chunk_size</span><span class="p">,</span>
+    <span class="n">chunk_overlap</span><span class="o">=</span><span class="n">Settings</span><span class="o">.</span><span class="n">chunk_overlap</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+<p>The notebook was refreshed after the live session. Its top-level prose contains later model/version commentary, while this code and the transcript identify the class-time model as <code>gpt-5-nano</code>. Avoid copying later notebook commentary as if it were said in class. API keys are read from environment variables; the notebook explicitly warns against printing keys. Never place credentials in notes.</p>
+<h2 id="build-a-small-index-and-query-it">Build a small index and query it<a class="headerlink" href="#build-a-small-index-and-query-it" title="Permanent link">&para;</a></h2>
+<p>The notebook creates three small <code>Document</code> objects with content and fields such as <code>source</code> and <code>category</code>, then builds a <code>VectorStoreIndex</code>. The query-engine pattern from the supplied notebook is:</p>
+<div class="highlight"><pre><span></span><code><span class="n">index</span> <span class="o">=</span> <span class="n">VectorStoreIndex</span><span class="o">.</span><span class="n">from_documents</span><span class="p">(</span><span class="n">documents</span><span class="p">,</span> <span class="n">show_progress</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="n">query_engine</span> <span class="o">=</span> <span class="n">index</span><span class="o">.</span><span class="n">as_query_engine</span><span class="p">(</span>
+    <span class="n">similarity_top_k</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">response_mode</span><span class="o">=</span><span class="s2">&quot;compact&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">response</span> <span class="o">=</span> <span class="n">query_engine</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">&quot;What is LlamaIndex used for?&quot;</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">source</span> <span class="ow">in</span> <span class="n">response</span><span class="o">.</span><span class="n">source_nodes</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">score</span><span class="p">,</span> <span class="n">source</span><span class="o">.</span><span class="n">metadata</span><span class="p">,</span> <span class="n">source</span><span class="o">.</span><span class="n">text</span><span class="p">[:</span><span class="mi">200</span><span class="p">])</span>
+</code></pre></div>
+<p>This gives an end-to-end baseline: create an index, retrieve a small number of relevant nodes, and synthesize a response. Inspecting <code>response.source_nodes</code> helps trace which content was returned. Similarity scores are ranking signals whose range and interpretation depend on the embedding model, distance metric, and vector-store implementation. Do not assume every score is a normalized probability or universally lies between zero and one.</p>
+<p>For retrieval without answer generation, use a retriever directly:</p>
+<div class="highlight"><pre><span></span><code><span class="n">retriever</span> <span class="o">=</span> <span class="n">index</span><span class="o">.</span><span class="n">as_retriever</span><span class="p">(</span><span class="n">similarity_top_k</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">nodes</span> <span class="o">=</span> <span class="n">retriever</span><span class="o">.</span><span class="n">retrieve</span><span class="p">(</span><span class="s2">&quot;vector database algorithms&quot;</span><span class="p">)</span>
+</code></pre></div>
+<p>This separation is useful for debugging: check whether the right evidence was retrieved before investigating the LLM’s answer synthesis.</p>
+<h3 id="response-synthesis-modes">Response synthesis modes<a class="headerlink" href="#response-synthesis-modes" title="Permanent link">&para;</a></h3>
+<p>The class explored <code>compact</code>, <code>tree_summarize</code>, <code>simple_summarize</code>, <code>refine</code>, and <code>accumulate</code> in examples. These are answer-synthesis strategies, not retrieval algorithms. They can trade context handling, call count, latency, and answer behavior differently. Their exact implementation and availability can vary by LlamaIndex release; confirm against the version in use. The notebook’s table is an introductory intuition, not a benchmark. In particular, “best” is query- and corpus-dependent.</p>
+<h2 id="loading-and-chunking-documents">Loading and chunking documents<a class="headerlink" href="#loading-and-chunking-documents" title="Permanent link">&para;</a></h2>
+<p>The documents-and-chunking notebook shows <code>SimpleDirectoryReader</code> reading PDFs from a directory with extension filtering, recursive traversal, and filename-based document IDs. The checked-out repository’s <code>data/research_papers/</code> and <code>data/sample_docs/</code> folders contain only <code>.gitkeep</code> placeholders, so a clean checkout has no supplied PDF inputs. The notebook includes a fallback to synthetic documents. A retained notebook output references the Docling technical report, indicating an earlier run with a PDF, but that PDF is not in the repository.</p>
+<p>The class compared three splitting approaches:</p>
+<ol>
+<li><strong>Sentence splitter:</strong> aims to respect sentence boundaries while working toward a target token size and overlap. It is a useful initial baseline when preserving readable text boundaries matters.</li>
+<li><strong>Token splitter:</strong> targets token counts more directly. This offers tighter size control but may cut across sentence or semantic boundaries.</li>
+<li><strong>Semantic splitter:</strong> uses embeddings to find semantic changes between nearby sentences. It can produce variable-sized nodes and makes embedding calls. It is more expensive and should be evaluated against a simple baseline.</li>
+</ol>
+<p>The refreshed notebook output for its sample PDF recorded 19 sentence nodes (mean roughly 2,845 characters), 42 token nodes (about 1,508 characters on average), and 32 semantic nodes (about 1,508 characters on average, with a one-character minimum). These counts belong to that notebook’s sample run, not to a general property of the splitters. A one-character node is a reminder to inspect outputs and enforce suitable minimums or cleanup where needed.</p>
+<p>Example splitter code from the supplied notebook:</p>
+<div class="highlight"><pre><span></span><code><span class="n">sentence_splitter</span> <span class="o">=</span> <span class="n">SentenceSplitter</span><span class="p">(</span>
+    <span class="n">chunk_size</span><span class="o">=</span><span class="mi">1024</span><span class="p">,</span>
+    <span class="n">chunk_overlap</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span>
+    <span class="n">separator</span><span class="o">=</span><span class="s2">&quot; &quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">sentence_nodes</span> <span class="o">=</span> <span class="n">sentence_splitter</span><span class="o">.</span><span class="n">get_nodes_from_documents</span><span class="p">(</span><span class="n">sample_papers</span><span class="p">)</span>
+
+<span class="n">semantic_splitter</span> <span class="o">=</span> <span class="n">SemanticSplitterNodeParser</span><span class="p">(</span>
+    <span class="n">buffer_size</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+    <span class="n">breakpoint_percentile_threshold</span><span class="o">=</span><span class="mi">95</span><span class="p">,</span>
+    <span class="n">embed_model</span><span class="o">=</span><span class="n">Settings</span><span class="o">.</span><span class="n">embed_model</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">semantic_nodes</span> <span class="o">=</span> <span class="n">semantic_splitter</span><span class="o">.</span><span class="n">get_nodes_from_documents</span><span class="p">(</span><span class="n">sample_papers</span><span class="p">)</span>
+</code></pre></div>
+<p>Semantic splitting in this example uses an embedding model to compare sentence meaning; it is not inherently an LLM-generated chunking operation. The class discussed the trade-off between small chunks (more precise retrieval but greater chance relevant detail is outside top-k) and large chunks (more surrounding context and potentially more generation input). No chunk size is universally optimal. Evaluate with representative questions and task-specific measures.</p>
+<h3 id="chunk-size-and-cost">Chunk size and cost<a class="headerlink" href="#chunk-size-and-cost" title="Permanent link">&para;</a></h3>
+<p>The instructor suggested trying multiple chunk sizes rather than fixing one based on a rule of thumb. The supplied evaluation notebook sketches a test over chunk sizes 128, 256, 512, 1024, and 2048 with a generated question set, response time, faithfulness, and relevancy. It downloads an Uber 2021 10-K PDF, generates questions from an initial subset, then queries and evaluates each configuration. The notebook’s current cells were refreshed in November 2026, and its model names/comments do not all match the code. It should be treated as a proposed experiment template—not evidence that those sizes were actually tested in class or that any size won.</p>
+<p>Chunk size does not change an embedding model’s output dimension. One chunk is converted to one vector of the configured dimension. However, chunking can affect embedding usage because it changes the number of chunks and input tokens sent, and it can affect answer-generation usage by changing how much retrieved text reaches the LLM. OpenAI’s documentation defines embeddings as vectors and describes configurable dimensions for applicable models; its API usage is based on input tokens. Check the embedding provider’s current <a href="https://platform.openai.com/docs/guides/embeddings">embedding guide</a> and pricing for the chosen model.</p>
+<h2 id="metadata-extraction-and-node-relationships">Metadata, extraction, and node relationships<a class="headerlink" href="#metadata-extraction-and-node-relationships" title="Permanent link">&para;</a></h2>
+<p>The examples add basic metadata such as source, category, processing date, character/word count, chunk strategy, and flags derived from content. The class also demonstrated LLM-based <code>TitleExtractor</code> and <code>SummaryExtractor</code>. These extractors add useful retrieval/display fields but can cost money and can produce missing or incorrect values; inspect outputs before depending on them. The notebook’s own retained run showed a missing title for a node.</p>
+<p>Metadata filters can narrow a search to a subset of documents or nodes, but metadata is not itself a better chunking method. A field may be shared by many documents, and a filter may need multiple conditions. Fields used in filtering should have consistent types and a clear schema. Keep source identifiers and provenance so results can be traced.</p>
+<p>The parser can attach source, previous, and next relationships to nodes. The notebook also creates a simple parent/child relationship by linking detail nodes to a summary node. Such relationships can support context expansion, hierarchical retrieval, or neighboring-chunk fallback, but merely storing relationship data does not mean every vector-store query automatically expands to those nodes. Implement and test the relationship-aware retriever or post-retrieval logic explicitly.</p>
+<p>The instructor discussed duplicate prevention with a stable document fingerprint, such as a hash, and a persistent registry that associates the source with its indexed node IDs. That can support skipping unchanged files and managing updates/deletions. A raw file hash detects byte-identical files; normalize content first if formatting differences should still count as duplicates.</p>
+<h2 id="ingestion-pipelines">Ingestion pipelines<a class="headerlink" href="#ingestion-pipelines" title="Permanent link">&para;</a></h2>
+<p>The notebook constructs an <code>IngestionPipeline</code> with a splitter and embedding transformation, runs it on the input documents, and then makes an index from the resulting nodes:</p>
+<div class="highlight"><pre><span></span><code><span class="n">pipeline</span> <span class="o">=</span> <span class="n">IngestionPipeline</span><span class="p">(</span>
+    <span class="n">transformations</span><span class="o">=</span><span class="p">[</span>
+        <span class="n">SentenceSplitter</span><span class="p">(</span><span class="n">chunk_size</span><span class="o">=</span><span class="mi">1024</span><span class="p">,</span> <span class="n">chunk_overlap</span><span class="o">=</span><span class="mi">200</span><span class="p">),</span>
+        <span class="n">Settings</span><span class="o">.</span><span class="n">embed_model</span><span class="p">,</span>
+    <span class="p">],</span>
+<span class="p">)</span>
+<span class="n">nodes</span> <span class="o">=</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">documents</span><span class="o">=</span><span class="n">sample_papers</span><span class="p">,</span> <span class="n">show_progress</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">index</span> <span class="o">=</span> <span class="n">VectorStoreIndex</span><span class="p">(</span><span class="n">nodes</span><span class="o">=</span><span class="n">nodes</span><span class="p">)</span>
+</code></pre></div>
+<p>This makes ingestion steps explicit and customizable. The broader design point is to separate relatively infrequent document preparation from repeated query-time retrieval and response generation. Persisted indexes and external vector stores introduce additional concerns—schema/version changes, update/delete semantics, backups, access control, and re-embedding after model changes—which were not fully covered in this session.</p>
+<h2 id="what-was-not-completed-in-this-recording">What was not completed in this recording<a class="headerlink" href="#what-was-not-completed-in-this-recording" title="Permanent link">&para;</a></h2>
+<p>The instructor deferred persistent vector-store setup, hybrid search, reranking, and the more advanced retrieval examples to later classes. Notebook 3 in the repository contains Chroma and Qdrant examples, persistence, streaming, and metadata auto-retrieval; the repository README calls the material refreshed in November 2026. Some of those examples and their outputs are therefore supplementary/current repository material, not necessarily live demonstrations from this recording. Likewise, <code>extras/04_advanced_retrieval.ipynb</code> and <code>extras/05_hybrid_search_and_reranking.ipynb</code> are later or separate materials and should not be represented as taught in Class 30.</p>
+<p>The class briefly discussed response evaluation, but the instructor said evaluation would receive a later lesson. The chunk-size evaluation notebook is a prepared follow-up exercise, not a set of results from this live class. Multimodal extraction and text-to-SQL were also deferred.</p>
+<h2 id="live-qa-highlights">Live Q&amp;A Highlights<a class="headerlink" href="#live-qa-highlights" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Question / topic</th>
+<th>Key answer and follow-up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Anunay — Open Knowledge Format</td>
+<td>Is OKF suitable for RAG and proven at scale?<br>Smaller-document experiments were mentioned; very large scale was not validated. It was not a committed syllabus topic. Test on the target corpus.</td>
+</tr>
+<tr>
+<td>Rahul Chouhan — images/OCR</td>
+<td>When will image extraction be covered?<br>Deferred to multimodal material; OCR/detection mentioned. No image pipeline was built here.</td>
+</tr>
+<tr>
+<td>Rahul Chouhan — evaluation</td>
+<td>When will faithfulness/relevancy be covered?<br>Deferred to a later lesson; notebook is a template, not class results.</td>
+</tr>
+<tr>
+<td>Rajeswari — metadata and chunking</td>
+<td>Does metadata improve chunk boundaries?<br>Metadata helps filter/organize retrieval candidates; it does not automatically improve chunking.</td>
+</tr>
+<tr>
+<td>Rajeswari — OKF/MCP</td>
+<td>Is there an integration?<br>MCP is a tool/API interface; custom server can expose an application API. No built-in OKF integration identified.</td>
+</tr>
+<tr>
+<td>Gaurav Garg — metadata/dedup</td>
+<td>Can metadata repeat; how to prevent duplicate indexing?<br>Shared values are normal; combine filters. A content fingerprint in a persistent registry (Postgres/Redis) was suggested, not implemented.</td>
+</tr>
+<tr>
+<td>Prana — vector payload</td>
+<td>What is stored with each vector?<br>Vector, source text, and metadata are distinct logical fields; exact payload is backend-specific.</td>
+</tr>
+<tr>
+<td>Student — faithfulness/groundedness</td>
+<td>What do the metrics mean and when taught?<br>Instructor deferred metric definitions and workflow; no thresholds or scores were set.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="detailed-answers-and-follow-ups">Detailed answers and follow-ups<a class="headerlink" href="#detailed-answers-and-follow-ups" title="Permanent link">&para;</a></h3>
+<h3 id="does-open-knowledge-format-okf-work-for-rag-at-scale">Does Open Knowledge Format (OKF) work for RAG at scale?<a class="headerlink" href="#does-open-knowledge-format-okf-work-for-rag-at-scale" title="Permanent link">&para;</a></h3>
+<p><strong>Anunay</strong> asked about OKF and whether it could be used for RAG. The instructor said he had tried it with smaller documents but had not validated behavior at very large scale; it was not a committed syllabus topic. The useful follow-up is to test ingestion, retrieval quality, latency, and operational behavior on the intended corpus rather than infer scale from a small example.</p>
+<h3 id="when-will-image-extraction-and-evaluation-be-covered">When will image extraction and evaluation be covered?<a class="headerlink" href="#when-will-image-extraction-and-evaluation-be-covered" title="Permanent link">&para;</a></h3>
+<p><strong>Rahul Chouhan</strong> asked about extracting images and evaluating retrieval/answers. The instructor deferred image handling to the later multimodal material, mentioning OCR and detection as part of that area. He also deferred systematic evaluation to a future lesson. This class did not provide a working image pipeline or completed evaluation protocol.</p>
+<h3 id="does-metadata-make-chunks-more-accurate-can-okf-work-with-mcp">Does metadata make chunks more accurate? Can OKF work with MCP?<a class="headerlink" href="#does-metadata-make-chunks-more-accurate-can-okf-work-with-mcp" title="Permanent link">&para;</a></h3>
+<p><strong>Rajeswari</strong> asked about metadata for chunking accuracy and connecting OKF with MCP. The instructor clarified that metadata mainly helps filter and organize retrieval candidates; it does not automatically improve chunk boundaries. He described MCP as an interface for tools/APIs: a team can wrap its own application APIs in an MCP server, but the session did not identify a built-in OKF-MCP integration. APIs can be built first and exposed through an MCP server when useful.</p>
+<h3 id="can-multiple-documents-share-metadata-how-should-duplicates-be-detected">Can multiple documents share metadata? How should duplicates be detected?<a class="headerlink" href="#can-multiple-documents-share-metadata-how-should-duplicates-be-detected" title="Permanent link">&para;</a></h3>
+<p><strong>Gaurav Garg</strong> asked whether common metadata values across files cause ambiguity and how to avoid indexing duplicates. The instructor said shared metadata values are normal; combine filters to narrow candidates. For deduplication he suggested a content fingerprint/hash stored in a separate persistent database or registry, for example Postgres or Redis. The class did not implement the registry.</p>
+<h3 id="what-is-stored-with-each-vector">What is stored with each vector?<a class="headerlink" href="#what-is-stored-with-each-vector" title="Permanent link">&para;</a></h3>
+<p><strong>Prana</strong> asked about the storage shape. The instructor described the embedding, original text, and metadata as distinct logical fields, and suggested retaining text in the stored payload for tracing and inspection. Exact payload behavior is vector-store-specific; applications should verify what is actually persisted and returned by their adapter.</p>
+<h3 id="what-are-faithfulnessgroundedness-measures-and-when-will-evaluation-be-taught">What are faithfulness/groundedness measures, and when will evaluation be taught?<a class="headerlink" href="#what-are-faithfulnessgroundedness-measures-and-when-will-evaluation-be-taught" title="Permanent link">&para;</a></h3>
+<p>A student asked about RAGAS-style groundedness/faithfulness. The instructor deferred the metric definitions and evaluation workflow to a later evaluation lesson. The supplementary notebook mentions faithfulness and relevancy evaluators, but no class-run scores or accepted thresholds were established here.</p>
+<h2 id="key-pointers-to-remember">Key Pointers to Remember<a class="headerlink" href="#key-pointers-to-remember" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Start with a simple sentence splitter and inspect real nodes before adopting semantic splitting.</li>
+<li>Treat chunk size, overlap, top-k, embedding model, and response synthesis as jointly tunable parameters.</li>
+<li>Inspect retrieved source nodes before trying to fix a generated answer.</li>
+<li>Keep provenance and original content accessible in a backend-appropriate schema.</li>
+<li>Do not assume node relationships cause automatic context expansion.</li>
+<li>Separate prepared notebook examples from what the live class actually executed.</li>
+<li>Keep API keys in environment configuration and out of notebooks, transcripts, and published notes.</li>
+</ul>
+<h2 id="action-items-after-class-30">Action Items After Class 30<a class="headerlink" href="#action-items-after-class-30" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Build a baseline using a sentence splitter, vector index, and query engine; inspect source nodes before tuning generation.</li>
+<li>Compare chunk size, overlap, top-k, and response modes on representative questions.</li>
+<li>Inspect splitter outputs for tiny nodes and verify behavior against the installed LlamaIndex version.</li>
+<li>Choose persistence and payload design for the selected vector-store adapter; test update/delete behavior.</li>
+<li>Keep API keys in environment configuration and separate later repository examples from this live lesson.</li>
+</ul>
+<h2 id="source-and-scope-notes">Source and scope notes<a class="headerlink" href="#source-and-scope-notes" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Course recording identity:</strong> “15 Nov LlamaIndex” (2026-11-15), 3:17:10; VTT labels the instructor as <code>paul</code>, but the transcript dialogue is the instructor Krish Naik.</li>
+<li><strong>Transcript:</strong> course recording transcript; cleaned transcript 28,856 words and 1,424 speaker turns. All sections, including the final open-floor Q&amp;A, were read.</li>
+<li><strong>Instructor repository:</strong> <a href="https://github.com/sourangshupal/llama-index-tutorials">sourangshupal/llama-index-tutorials</a>, checked-out commit <code>2f07a4a0f086571d39000b94431c277ae7f18455</code> dated 15 November 2026.</li>
+<li><strong>Reviewed files:</strong> <code>01_setup_and_basics.ipynb</code>, <code>02_documents_and_chunking.ipynb</code>, <code>03_indexing_and_simple_queries.ipynb</code>, <code>Evaluating_the_Ideal_Chunk_Size_for_a_RAG_System_using_LlamaIndex.ipynb</code>, and README. <code>data/sample_docs/</code> and <code>data/research_papers/</code> contain placeholders only. The matching shared technical PDF was not present; notebook outputs reference a Docling report from a previous run.</li>
+<li><strong>Separated as later/extra material:</strong> <code>extras/04_advanced_retrieval.ipynb</code> and <code>extras/05_hybrid_search_and_reranking.ipynb</code>; no claims from these are presented as Class 30 live instruction.</li>
+<li><strong>Primary references for verification:</strong> <a href="https://docs.llamaindex.ai/en/stable/module_guides/supporting_modules/service_context_migration/">LlamaIndex Settings</a>, <a href="https://docs.llamaindex.ai/en/stable/module_guides/indexing/vector_store_index/">LlamaIndex vector index</a>, <a href="https://docs.llamaindex.ai/en/stable/module_guides/querying/response_synthesizers/">LlamaIndex response synthesis</a>, <a href="https://docs.llamaindex.ai/en/stable/module_guides/loading/ingestion_pipeline/">LlamaIndex ingestion pipeline</a>, and <a href="https://platform.openai.com/docs/guides/embeddings">OpenAI embeddings</a>.</li>
+<li><strong>Draft length target:</strong> approximately 3,500–4,500 words, keeping the later-material caveat and all substantive Q&amp;A if shortened.</li>
+</ul>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="Class_29_General_Discussion_Notes.html" class="btn btn-neutral float-left" title="29 · General discussion"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="Class_31_LlamaIndex_Hybrid_Retrieval_and_Fusion_Notes.html" class="btn btn-neutral float-right" title="31 · Hybrid retrieval and fusion">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/builtbyankit/production-ai-engineering-notes" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
+        </span>
+    
+    
+      <span><a href="Class_29_General_Discussion_Notes.html" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="Class_31_LlamaIndex_Hybrid_Retrieval_and_Fusion_Notes.html" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = ".";</script>
+    <script src="js/theme_extra.js"></script>
+    <script src="js/theme.js"></script>
+      <script src="assets/vendor/katex/katex.min.js"></script>
+      <script src="assets/vendor/mermaid/mermaid.min.js"></script>
+      <script src="javascripts/render.js"></script>
+      <script src="search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
