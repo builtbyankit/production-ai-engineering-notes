@@ -52,3 +52,5 @@ span.arithmatex { display: inline; }
   .md-typeset h1 { font-size: 1.65rem; }
   .md-typeset table:not([class]) { min-width: 38rem; }
 }
+/* Keep the course title and sidebar text icon-free, as requested. */
+.md-logo { display: none !important; }
