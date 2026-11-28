@@ -1,230 +1,2579 @@
-<!DOCTYPE html>
-<html class="writer-html5" lang="en" >
-<head>
-    <meta charset="utf-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://builtbyankit.github.io/production-ai-engineering-notes/Class_12_Subword_Tokenization_Notes.html" />
-      <link rel="shortcut icon" href="img/favicon.ico" />
-    <title>12 · Subword tokenization - Production AI Engineering Notes</title>
-    <link rel="stylesheet" href="css/theme.css" />
-    <link rel="stylesheet" href="css/theme_extra.css" />
-        <link href="assets/vendor/katex/katex.min.css" rel="stylesheet" />
-        <link href="stylesheets/extra.css" rel="stylesheet" />
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
     
-      <script>
-        // Current page data
-        var mkdocs_page_name = "12 \u00b7 Subword tokenization";
-        var mkdocs_page_input_path = "Class_12_Subword_Tokenization_Notes.md";
-        var mkdocs_page_url = "/production-ai-engineering-notes/Class_12_Subword_Tokenization_Notes.html";
-      </script>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Notes for 32 released Krish Naik Academy classes, with code, diagrams, Q&A, and quick revision.">
+      
+      
+      
+        <link rel="canonical" href="https://builtbyankit.github.io/production-ai-engineering-notes/Class_12_Subword_Tokenization_Notes.html">
+      
+      
+        <link rel="prev" href="Class_11_Tokenization_Foundations_Notes.html">
+      
+      
+        <link rel="next" href="Class_13_Custom_Domain_Tokenization_Notes.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
-    <!--[if lt IE 9]>
-      <script src="js/html5shiv.min.js"></script>
-    <![endif]--> 
-</head>
+    
+      
+        <title>12 · Subword tokenization - Production AI Engineering Notes</title>
+      
+    
+    
+      <link rel="stylesheet" href="assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
 
-<body class="wy-body-for-nav" role="document">
 
-  <div class="wy-grid-for-nav">
-    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
-    <div class="wy-side-scroll">
-      <div class="wy-side-nav-search">
-          <a href="index.html" class="icon icon-home"> Production AI Engineering Notes
-        </a><div role="search">
-  <form id ="rtd-search-form" class="wy-form" action="./search.html" method="get">
-      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
-  </form>
-</div>
-      </div>
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+    
+      <link rel="stylesheet" href="stylesheets/extra.css">
+    
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
 
-      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul>
-                <li class="toctree-l1"><a class="reference internal" href="index.html">Course overview</a>
-                </li>
-              </ul>
-              <p class="caption"><span class="caption-text">Foundations</span></p>
-              <ul>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_01_Induction_and_Course_Roadmap_Notes.html">01 · Induction and course roadmap</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_02_Software_Setup_Notes.html">02 · Software setup</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_03_PyTorch_Fundamentals_Notes.html">03 · PyTorch fundamentals</a>
-                  </li>
-              </ul>
-              <p class="caption"><span class="caption-text">Transformers</span></p>
-              <ul>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_04_Transformers_101_Part_1_Notes.html">04 · Transformers 101, part 1</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_05_Transformers_101_Part_2_Notes.html">05 · Transformers 101, part 2</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_06_Multi_Head_Attention_Notes.html">06 · Multi-head attention</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_07_Transformer_Architecture_Notes.html">07 · Transformer architecture</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_08_Annotated_Transformer_Implementation_Notes.html">08 · Transformer implementation</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_09_Transformer_Training_Notes.html">09 · Transformer training</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_10_Transformer_Training_and_Inference_Notes.html">10 · Training and inference</a>
-                  </li>
-              </ul>
-              <p class="caption"><span class="caption-text">Tokenization</span></p>
-              <ul class="current">
-                  <li class="toctree-l1"><a class="reference internal" href="Class_11_Tokenization_Foundations_Notes.html">11 · Tokenization foundations</a>
-                  </li>
-                  <li class="toctree-l1 current"><a class="reference internal current" href="#">12 · Subword tokenization</a>
-    <ul class="current">
-    <li class="toctree-l2"><a class="reference internal" href="#production-ai-llm-engineering-krish-naik-academy">Production AI / LLM Engineering | Krish Naik Academy</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#quick-updates">Quick Updates</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#bpe-recap-the-merge-engine-stays-familiar">BPE Recap: The Merge Engine Stays Familiar</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#training-merges-and-inference-are-distinct">Training merges and inference are distinct</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#unicode-utf-8-bytes-and-tokens-are-different-units">Unicode, UTF-8, Bytes, and Tokens Are Different Units</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#sequence-length-and-vocabulary-size-create-different-costs">Sequence Length and Vocabulary Size Create Different Costs</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#byte-level-bpe-change-the-atoms-keep-the-pair-merges">Byte-Level BPE: Change the Atoms, Keep the Pair Merges</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#the-unseen-symbol-experiment">The unseen-symbol experiment</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#the-tokenizermodel-boundary-and-byte-decoding">The Tokenizer–Model Boundary and Byte Decoding</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#wordpiece-style-scoring-frequency-is-not-the-only-priority">WordPiece-Style Scoring: Frequency Is Not the Only Priority</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#statistical-pieces-are-not-guaranteed-linguistic-morphemes">Statistical pieces are not guaranteed linguistic morphemes</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#algorithms-libraries-and-matching-tokenizers-to-models">Algorithms, Libraries, and Matching Tokenizers to Models</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#sentencepiece-practical-train-save-load-encode-decode">SentencePiece Practical: Train, Save, Load, Encode, Decode</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#two-output-files-have-different-purposes">Two output files have different purposes</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#whitespace-special-tokens-and-text-alignment">Whitespace, Special Tokens, and Text Alignment</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#comparing-algorithms-and-vocabulary-sizes">Comparing Algorithms and Vocabulary Sizes</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#vocabulary-granularity-experiment">Vocabulary granularity experiment</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#subword-regularization-several-valid-segmentations">Subword Regularization: Several Valid Segmentations</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#evaluating-a-tokenizer-and-the-network-packet-question">Evaluating a Tokenizer and the Network-Packet Question</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#hex-dumps-are-not-the-same-as-internal-byte-tokenization">Hex dumps are not the same as internal byte tokenization</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#whats-next">What's Next</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#live-qa-highlights">Live Q&amp;A Highlights</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#key-pointers-to-remember">Key Pointers to Remember</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#action-items-after-class-12">Action Items After Class 12</a>
-    </li>
-    </ul>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_13_Custom_Domain_Tokenization_Notes.html">13 · Custom domain tokenization</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_14_Offset_Mapping_and_Prompting_Notes.html">14 · Offset mapping and prompting</a>
-                  </li>
-              </ul>
-              <p class="caption"><span class="caption-text">Prompting and structure</span></p>
-              <ul>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_15_Prompt_Engineering_Notes.html">15 · Prompt engineering</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_16_Structured_Generation_Notes.html">16 · Structured generation</a>
-                  </li>
-              </ul>
-              <p class="caption"><span class="caption-text">DSPy</span></p>
-              <ul>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_17_DSPy_Part_1_Notes.html">17 · DSPy, part 1</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_18_DSPy_Part_2_Notes.html">18 · DSPy, part 2</a>
-                  </li>
-              </ul>
-              <p class="caption"><span class="caption-text">Fine-tuning and inference</span></p>
-              <ul>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_19_Fine_Tuning_Transformer_Architectures_Notes.html">19 · Fine-tuning architectures</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_20_KV_Cache_Notes.html">20 · KV cache</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_21_Attention_Variants_Notes.html">21 · Attention variants</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_22_MLA_and_RoPE_Notes.html">22 · MLA and RoPE</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_23_FlashAttention_and_PyTorch_SDPA_Notes.html">23 · FlashAttention and SDPA</a>
-                  </li>
-              </ul>
-              <p class="caption"><span class="caption-text">Model scaling</span></p>
-              <ul>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_24_LLM_Scaling_Laws_Notes.html">24 · Scaling laws</a>
-                  </li>
-              </ul>
-              <p class="caption"><span class="caption-text">RAG and agents</span></p>
-              <ul>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_25_AI_Application_Engineering_and_RAG_Foundations_Notes.html">25 · Application engineering and RAG</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_26_LangChain_RAG_HR_Assistant_Notes.html">26 · LangChain HR assistant</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_27_LangGraph_Foundations_Notes.html">27 · LangGraph foundations</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_28_LangGraph_Workflows_Notes.html">28 · LangGraph workflows</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_29_General_Discussion_Notes.html">29 · General discussion</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_30_LlamaIndex_Foundations_Notes.html">30 · LlamaIndex foundations</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_31_LlamaIndex_Hybrid_Retrieval_and_Fusion_Notes.html">31 · Hybrid retrieval and fusion</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="Class_32_LlamaIndex_Reranking_and_RAG_Evaluation_Notes.html">32 · Reranking and RAG evaluation</a>
-                  </li>
-              </ul>
-              <ul>
-                <li class="toctree-l1"><a class="reference internal" href="Course_Quick_Revision.html">Quick revision</a>
-                </li>
-              </ul>
-              <ul>
-                <li class="toctree-l1"><a class="reference internal" href="downloads.html">Downloads</a>
-                </li>
-              </ul>
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#class-12-byte-level-bpe-wordpiece-and-sentencepiece" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="index.html" title="Production AI Engineering Notes" class="md-header__button md-logo" aria-label="Production AI Engineering Notes" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Production AI Engineering Notes
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              12 · Subword tokenization
+            
+          </span>
+        </div>
       </div>
     </div>
-    </nav>
-
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
-      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="index.html">Production AI Engineering Notes</a>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
         
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
       </nav>
-      <div class="wy-nav-content">
-        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
-  <ul class="wy-breadcrumbs">
-    <li><a href="index.html" class="icon icon-home" aria-label="Docs"></a></li>
-          <li class="breadcrumb-item">Tokenization</li>
-      <li class="breadcrumb-item active">12 · Subword tokenization</li>
-    <li class="wy-breadcrumbs-aside">
-    </li>
-  </ul>
-  <hr/>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
-          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
-            <div class="section" itemprop="articleBody">
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="index.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Course overview
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="Class_01_Induction_and_Course_Roadmap_Notes.html" class="md-tabs__link">
+          
+  
+  
+  Foundations
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="Class_04_Transformers_101_Part_1_Notes.html" class="md-tabs__link">
+          
+  
+  
+  Transformers
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="Class_11_Tokenization_Foundations_Notes.html" class="md-tabs__link">
+          
+  
+  
+  Tokenization
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="Class_15_Prompt_Engineering_Notes.html" class="md-tabs__link">
+          
+  
+  
+  Prompting and structure
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="Class_17_DSPy_Part_1_Notes.html" class="md-tabs__link">
+          
+  
+  
+  DSPy
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="Class_19_Fine_Tuning_Transformer_Architectures_Notes.html" class="md-tabs__link">
+          
+  
+  
+  Fine-tuning and inference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="Class_24_LLM_Scaling_Laws_Notes.html" class="md-tabs__link">
+          
+  
+  
+  Model scaling
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="Class_25_AI_Application_Engineering_and_RAG_Foundations_Notes.html" class="md-tabs__link">
+          
+  
+  
+  RAG and agents
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="Course_Quick_Revision.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Quick revision
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="downloads.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Downloads
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
               
-                <h1 id="class-12-byte-level-bpe-wordpiece-and-sentencepiece">Class 12: Byte-Level BPE, WordPiece, and SentencePiece<a class="headerlink" href="#class-12-byte-level-bpe-wordpiece-and-sentencepiece" title="Permanent link">&para;</a></h1>
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="index.html" title="Production AI Engineering Notes" class="md-nav__button md-logo" aria-label="Production AI Engineering Notes" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Production AI Engineering Notes
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Course overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_01_Induction_and_Course_Roadmap_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01 · Induction and course roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_02_Software_Setup_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02 · Software setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_03_PyTorch_Fundamentals_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03 · PyTorch fundamentals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transformers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Transformers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_04_Transformers_101_Part_1_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    04 · Transformers 101, part 1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_05_Transformers_101_Part_2_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05 · Transformers 101, part 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_06_Multi_Head_Attention_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    06 · Multi-head attention
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_07_Transformer_Architecture_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    07 · Transformer architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_08_Annotated_Transformer_Implementation_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    08 · Transformer implementation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_09_Transformer_Training_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    09 · Transformer training
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_10_Transformer_Training_and_Inference_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10 · Training and inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tokenization
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tokenization
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_11_Tokenization_Foundations_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11 · Tokenization foundations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12 · Subword tokenization
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="Class_12_Subword_Tokenization_Notes.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12 · Subword tokenization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#production-ai-llm-engineering-krish-naik-academy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Production AI / LLM Engineering | Krish Naik Academy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quick-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick Updates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bpe-recap-the-merge-engine-stays-familiar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BPE Recap: The Merge Engine Stays Familiar
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="BPE Recap: The Merge Engine Stays Familiar">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#training-merges-and-inference-are-distinct" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Training merges and inference are distinct
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unicode-utf-8-bytes-and-tokens-are-different-units" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unicode, UTF-8, Bytes, and Tokens Are Different Units
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sequence-length-and-vocabulary-size-create-different-costs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sequence Length and Vocabulary Size Create Different Costs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byte-level-bpe-change-the-atoms-keep-the-pair-merges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Byte-Level BPE: Change the Atoms, Keep the Pair Merges
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Byte-Level BPE: Change the Atoms, Keep the Pair Merges">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-unseen-symbol-experiment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The unseen-symbol experiment
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-tokenizermodel-boundary-and-byte-decoding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Tokenizer–Model Boundary and Byte Decoding
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#wordpiece-style-scoring-frequency-is-not-the-only-priority" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        WordPiece-Style Scoring: Frequency Is Not the Only Priority
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="WordPiece-Style Scoring: Frequency Is Not the Only Priority">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#statistical-pieces-are-not-guaranteed-linguistic-morphemes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Statistical pieces are not guaranteed linguistic morphemes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#algorithms-libraries-and-matching-tokenizers-to-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Algorithms, Libraries, and Matching Tokenizers to Models
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sentencepiece-practical-train-save-load-encode-decode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SentencePiece Practical: Train, Save, Load, Encode, Decode
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="SentencePiece Practical: Train, Save, Load, Encode, Decode">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#two-output-files-have-different-purposes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Two output files have different purposes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#whitespace-special-tokens-and-text-alignment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Whitespace, Special Tokens, and Text Alignment
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#comparing-algorithms-and-vocabulary-sizes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comparing Algorithms and Vocabulary Sizes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Comparing Algorithms and Vocabulary Sizes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#vocabulary-granularity-experiment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vocabulary granularity experiment
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#subword-regularization-several-valid-segmentations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Subword Regularization: Several Valid Segmentations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evaluating-a-tokenizer-and-the-network-packet-question" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Evaluating a Tokenizer and the Network-Packet Question
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Evaluating a Tokenizer and the Network-Packet Question">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#hex-dumps-are-not-the-same-as-internal-byte-tokenization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hex dumps are not the same as internal byte tokenization
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#whats-next" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What's Next
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#live-qa-highlights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Live Q&amp;A Highlights
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#key-pointers-to-remember" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Key Pointers to Remember
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#action-items-after-class-12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Action Items After Class 12
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_13_Custom_Domain_Tokenization_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13 · Custom domain tokenization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_14_Offset_Mapping_and_Prompting_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14 · Offset mapping and prompting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompting and structure
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Prompting and structure
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_15_Prompt_Engineering_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15 · Prompt engineering
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_16_Structured_Generation_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    16 · Structured generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DSPy
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    DSPy
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_17_DSPy_Part_1_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    17 · DSPy, part 1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_18_DSPy_Part_2_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    18 · DSPy, part 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fine-tuning and inference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Fine-tuning and inference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_19_Fine_Tuning_Transformer_Architectures_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    19 · Fine-tuning architectures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_20_KV_Cache_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    20 · KV cache
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_21_Attention_Variants_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    21 · Attention variants
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_22_MLA_and_RoPE_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    22 · MLA and RoPE
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_23_FlashAttention_and_PyTorch_SDPA_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    23 · FlashAttention and SDPA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model scaling
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Model scaling
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_24_LLM_Scaling_Laws_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    24 · Scaling laws
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RAG and agents
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    RAG and agents
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_25_AI_Application_Engineering_and_RAG_Foundations_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    25 · Application engineering and RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_26_LangChain_RAG_HR_Assistant_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    26 · LangChain HR assistant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_27_LangGraph_Foundations_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    27 · LangGraph foundations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_28_LangGraph_Workflows_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    28 · LangGraph workflows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_29_General_Discussion_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    29 · General discussion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_30_LlamaIndex_Foundations_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    30 · LlamaIndex foundations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_31_LlamaIndex_Hybrid_Retrieval_and_Fusion_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    31 · Hybrid retrieval and fusion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_32_LlamaIndex_Reranking_and_RAG_Evaluation_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    32 · Reranking and RAG evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Course_Quick_Revision.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick revision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="downloads.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Downloads
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#production-ai-llm-engineering-krish-naik-academy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Production AI / LLM Engineering | Krish Naik Academy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quick-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick Updates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bpe-recap-the-merge-engine-stays-familiar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BPE Recap: The Merge Engine Stays Familiar
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="BPE Recap: The Merge Engine Stays Familiar">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#training-merges-and-inference-are-distinct" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Training merges and inference are distinct
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unicode-utf-8-bytes-and-tokens-are-different-units" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unicode, UTF-8, Bytes, and Tokens Are Different Units
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sequence-length-and-vocabulary-size-create-different-costs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sequence Length and Vocabulary Size Create Different Costs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byte-level-bpe-change-the-atoms-keep-the-pair-merges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Byte-Level BPE: Change the Atoms, Keep the Pair Merges
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Byte-Level BPE: Change the Atoms, Keep the Pair Merges">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-unseen-symbol-experiment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The unseen-symbol experiment
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-tokenizermodel-boundary-and-byte-decoding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Tokenizer–Model Boundary and Byte Decoding
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#wordpiece-style-scoring-frequency-is-not-the-only-priority" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        WordPiece-Style Scoring: Frequency Is Not the Only Priority
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="WordPiece-Style Scoring: Frequency Is Not the Only Priority">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#statistical-pieces-are-not-guaranteed-linguistic-morphemes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Statistical pieces are not guaranteed linguistic morphemes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#algorithms-libraries-and-matching-tokenizers-to-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Algorithms, Libraries, and Matching Tokenizers to Models
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sentencepiece-practical-train-save-load-encode-decode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SentencePiece Practical: Train, Save, Load, Encode, Decode
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="SentencePiece Practical: Train, Save, Load, Encode, Decode">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#two-output-files-have-different-purposes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Two output files have different purposes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#whitespace-special-tokens-and-text-alignment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Whitespace, Special Tokens, and Text Alignment
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#comparing-algorithms-and-vocabulary-sizes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comparing Algorithms and Vocabulary Sizes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Comparing Algorithms and Vocabulary Sizes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#vocabulary-granularity-experiment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vocabulary granularity experiment
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#subword-regularization-several-valid-segmentations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Subword Regularization: Several Valid Segmentations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evaluating-a-tokenizer-and-the-network-packet-question" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Evaluating a Tokenizer and the Network-Packet Question
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Evaluating a Tokenizer and the Network-Packet Question">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#hex-dumps-are-not-the-same-as-internal-byte-tokenization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hex dumps are not the same as internal byte tokenization
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#whats-next" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What's Next
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#live-qa-highlights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Live Q&amp;A Highlights
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#key-pointers-to-remember" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Key Pointers to Remember
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#action-items-after-class-12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Action Items After Class 12
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="class-12-byte-level-bpe-wordpiece-and-sentencepiece">Class 12: Byte-Level BPE, WordPiece, and SentencePiece<a class="headerlink" href="#class-12-byte-level-bpe-wordpiece-and-sentencepiece" title="Permanent link">&para;</a></h1>
 <h3 id="production-ai-llm-engineering-krish-naik-academy">Production AI / LLM Engineering | Krish Naik Academy<a class="headerlink" href="#production-ai-llm-engineering-krish-naik-academy" title="Permanent link">&para;</a></h3>
 <p><strong>🎙️ Mentor:</strong> Sourangshu Pal (Paul)<br />
 <strong>⏱️ Duration:</strong> 3 hours 22 minutes 51 seconds | <strong>📅 Session:</strong> Day 12 (30 August 2026)</p>
@@ -307,19 +2656,19 @@
 </tbody>
 </table>
 <p>The distinction is especially visible in <strong>café</strong>. The exact companion experiment is:</p>
-<div class="highlight"><pre><span></span><code><span class="n">word</span> <span class="o">=</span> <span class="s2">&quot;café&quot;</span>
+<div class="highlight"><pre><span></span><code><span class="n">word</span> <span class="o">=</span> <span class="s2">"café"</span>
 
 <span class="c1"># ---------- Unicode character view ----------</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;UNICODE CHARACTERS&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Characters:&quot;</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">word</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Count     :&quot;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">word</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"UNICODE CHARACTERS"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Characters:"</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">word</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Count     :"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">word</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># ---------- Raw byte (UTF-8) view ----------</span>
-<span class="n">utf8_bytes</span> <span class="o">=</span> <span class="n">word</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;RAW BYTES (UTF-8 encoded)&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Bytes     :&quot;</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">utf8_bytes</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Count     :&quot;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">utf8_bytes</span><span class="p">))</span>
+<span class="n">utf8_bytes</span> <span class="o">=</span> <span class="n">word</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"RAW BYTES (UTF-8 encoded)"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Bytes     :"</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">utf8_bytes</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Count     :"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">utf8_bytes</span><span class="p">))</span>
 </code></pre></div>
 <p>Its output gives four code points and five bytes:</p>
 <table>
@@ -369,11 +2718,11 @@
 <p>The comparison notebook runs the <strong>same BPE engine</strong> twice. In one run, atomic symbols are Unicode characters. In the other, they are individual UTF-8 bytes.</p>
 <p>The exact transformation used in the byte run is:</p>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">word_to_bytes_symbols</span><span class="p">(</span><span class="n">word</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&#39;&#39;&#39;</span>
+<span class="w">    </span><span class="sd">'''</span>
 <span class="sd">    THIS is the one-line algorithmic difference between byte-level and</span>
 <span class="sd">    character-level BPE. Instead of list(word) [-&gt; characters], we do:</span>
-<span class="sd">    &#39;&#39;&#39;</span>
-    <span class="n">utf8_bytes</span> <span class="o">=</span> <span class="n">word</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span>          <span class="c1"># str -&gt; raw bytes</span>
+<span class="sd">    '''</span>
+    <span class="n">utf8_bytes</span> <span class="o">=</span> <span class="n">word</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span>          <span class="c1"># str -&gt; raw bytes</span>
     <span class="k">return</span> <span class="p">[</span><span class="nb">bytes</span><span class="p">([</span><span class="n">b</span><span class="p">])</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">utf8_bytes</span><span class="p">]</span>    <span class="c1"># split into single-byte symbols</span>
 </code></pre></div>
 <p>The next stages still count adjacent pairs, choose the frequent pair, concatenate its two symbols, and update the sequences. The toy English corpus produces similar merges because ASCII letters occupy single bytes.</p>
@@ -564,9 +2913,9 @@ $$</p>
 <p>The exact saved Unigram training cell is:</p>
 <div class="highlight"><pre><span></span><code><span class="n">spm</span><span class="o">.</span><span class="n">SentencePieceTrainer</span><span class="o">.</span><span class="n">train</span><span class="p">(</span>
     <span class="nb">input</span><span class="o">=</span><span class="n">corpus_path</span><span class="p">,</span>
-    <span class="n">model_prefix</span><span class="o">=</span><span class="s2">&quot;unigram_model&quot;</span><span class="p">,</span>
+    <span class="n">model_prefix</span><span class="o">=</span><span class="s2">"unigram_model"</span><span class="p">,</span>
     <span class="n">vocab_size</span><span class="o">=</span><span class="mi">5500</span><span class="p">,</span>
-    <span class="n">model_type</span><span class="o">=</span><span class="s2">&quot;unigram&quot;</span><span class="p">,</span>
+    <span class="n">model_type</span><span class="o">=</span><span class="s2">"unigram"</span><span class="p">,</span>
     <span class="n">character_coverage</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
@@ -615,8 +2964,8 @@ $$</p>
 <p>For the stored sample, telescope is split into several pieces. Its precise IDs depend on the learned vocabulary, so they should not be memorized as universal constants.</p>
 <p>The decoding check is:</p>
 <div class="highlight"><pre><span></span><code><span class="n">decoded</span> <span class="o">=</span> <span class="n">sp_unigram</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Decoded IDs back to text:&quot;</span><span class="p">,</span> <span class="n">decoded</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Matches original?        &quot;</span><span class="p">,</span> <span class="n">decoded</span> <span class="o">==</span> <span class="n">sample_sentence</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Decoded IDs back to text:"</span><span class="p">,</span> <span class="n">decoded</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Matches original?        "</span><span class="p">,</span> <span class="n">decoded</span> <span class="o">==</span> <span class="n">sample_sentence</span><span class="p">)</span>
 </code></pre></div>
 <p>It succeeds for the displayed example. Round-trip testing is more meaningful than judging pieces only by appearance.</p>
 <hr />
@@ -626,8 +2975,8 @@ $$</p>
 <p>The default IDs shown in the notebook are unknown = 0, beginning = 1, end = 2, and padding = -1, meaning disabled. These are the example configuration's settings; other models may override them.</p>
 <p>Whitespace markers help reconstruct text, but exact original-byte recovery depends on normalization and unknown handling. The default normalization can alter compatible forms and collapse extra spaces. The supplied broader Tokenization notebook shows identity normalization and preserved extra whitespace as explicit options when those properties are desired. <a href="https://github.com/google/sentencepiece/blob/master/doc/options.md">SentencePiece normalization options</a></p>
 <p>The SentencePiece notebook also includes an offset-mapping reference. It maps pieces back to spans in the original input, useful for highlighting, annotations, or entity boundaries. The exact cell requests:</p>
-<div class="highlight"><pre><span></span><code><span class="n">text</span> <span class="o">=</span> <span class="s2">&quot;I saw a girl with a telescope.&quot;</span>
-<span class="n">result</span> <span class="o">=</span> <span class="n">sp_unigram</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">return_type</span><span class="o">=</span><span class="s2">&quot;offset_mapping&quot;</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">text</span> <span class="o">=</span> <span class="s2">"I saw a girl with a telescope."</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">sp_unigram</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">return_type</span><span class="o">=</span><span class="s2">"offset_mapping"</span><span class="p">)</span>
 </code></pre></div>
 <p>The official Python API documents that return format. This was mentioned briefly rather than developed into an annotation application. <a href="https://github.com/google/sentencepiece/blob/master/python/README.md">SentencePiece Python API</a></p>
 <hr />
@@ -694,7 +3043,7 @@ $$</p>
 <p>The final practical experiment samples <strong>telescope</strong> several times with the Unigram tokenizer. The saved loop is:</p>
 <div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
     <span class="n">pieces</span> <span class="o">=</span> <span class="n">sp_unigram</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="n">out_type</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span> <span class="n">enable_sampling</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">nbest_size</span><span class="o">=-</span><span class="mi">2</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  sample </span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">pieces</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  sample </span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">pieces</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 <p>The samples can use different pieces while reconstructing the same word. This gives downstream training varied segmentations of the same text, similar in purpose to data augmentation.</p>
 <p>The alpha value is a sampling parameter, not literally “15% of characters,” and nbest_size does not mean the number of words in the input. The saved experiment uses -2; the official examples commonly show a negative value to permit broader sampling.</p>
@@ -704,9 +3053,9 @@ $$</p>
 <h2 id="evaluating-a-tokenizer-and-the-network-packet-question">Evaluating a Tokenizer and the Network-Packet Question<a class="headerlink" href="#evaluating-a-tokenizer-and-the-network-packet-question" title="Permanent link">&para;</a></h2>
 <p>Vinay asks how to measure the quality of a custom tokenizer. Paul recommends an evaluation set relevant to its intended corpus, including inputs that expose unknown-character behavior, and comparisons between tokenization schemes on the same data.</p>
 <p>He particularly emphasizes <strong>compression efficiency</strong>. The reference notebook calculates:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;tokens length:&quot;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">tokens</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;ids length:&quot;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;compression ratio: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">X&quot;</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s2">"tokens length:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">tokens</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"ids length:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"compression ratio: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">X"</span><span class="p">)</span>
 </code></pre></div>
 <p>In that experiment, the numerator counts original UTF-8 bytes and the denominator counts merged token IDs. It is a <strong>bytes-per-token ratio</strong>, not a file-size compression measurement including storage cost of IDs and vocabulary tables.</p>
 <p>Higher ratio can indicate fewer model positions for a given text, but does not alone prove semantic quality, multilingual fairness, or better downstream accuracy. Define the measurement before applying a rule such as “greater than one is good.”</p>
@@ -865,59 +3214,113 @@ $$</p>
 <li class="task-list-item"><input type="checkbox" disabled/> Keep the pretrained tokenizer/model compatibility issue in view before the custom-tokenizer lesson.</li>
 </ul>
 <hr />
-<p><em>📝 Notes compiled from the full Class 12 transcript — </em><em>GMT20260830-143125_Recording.cutfile.20260830203953777.transcript.vtt</em><em> — the accompanying </em><em>Token Continues .pdf</em><em>, and all four matching notebooks: <a href="https://colab.research.google.com/drive/1boq04-MpkYJeYNcmQuQFj_qAkO0-D7nK">SentencePiece tutorial</a>, <a href="https://colab.research.google.com/drive/1Ao2EYc35MI9d8sEXpVJgz7MhSrtc0vzK">character/byte BPE comparison</a>, <a href="https://colab.research.google.com/drive/1cer2LwOWDfn4SEcjyy7KfJGlCU4M7BwO">Unicode/byte examples</a>, and <a href="https://colab.research.google.com/drive/1y0KnCFZvGVf_odSfcNAws6kcDD7HsI0L">Tokenization reference</a>, for “<a href="https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6a9494ce2d26b133ba162b1d">30 Aug Tokenization - 2</a>,” Production AI / LLM Engineering, Krish Naik Academy. All seven PDF pages and the reference notebook's tokenizer/LLM diagram were visually inspected. All code/Markdown cells were read, including recovery of ranges obscured by an embedded image payload. Excerpts reproduce actual notebook source; stored outputs are identified as examples rather than a new execution.</em></p>
-              
+<p><em>📝 Notes compiled from the full Class 12 transcript — <strong>GMT20260830-143125_Recording.cutfile.20260830203953777.transcript.vtt</strong> — the accompanying <strong>Token Continues .pdf</strong>, and all four matching notebooks: <a href="https://colab.research.google.com/drive/1boq04-MpkYJeYNcmQuQFj_qAkO0-D7nK">SentencePiece tutorial</a>, <a href="https://colab.research.google.com/drive/1Ao2EYc35MI9d8sEXpVJgz7MhSrtc0vzK">character/byte BPE comparison</a>, <a href="https://colab.research.google.com/drive/1cer2LwOWDfn4SEcjyy7KfJGlCU4M7BwO">Unicode/byte examples</a>, and <a href="https://colab.research.google.com/drive/1y0KnCFZvGVf_odSfcNAws6kcDD7HsI0L">Tokenization reference</a>, for “<a href="https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6a9494ce2d26b133ba162b1d">30 Aug Tokenization - 2</a>,” Production AI / LLM Engineering, Krish Naik Academy. All seven PDF pages and the reference notebook's tokenizer/LLM diagram were visually inspected. All code/Markdown cells were read, including recovery of ranges obscured by an embedded image payload. Excerpts reproduce actual notebook source; stored outputs are identified as examples rather than a new execution.</em></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
             </div>
-          </div><footer>
-    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
-        <a href="Class_11_Tokenization_Foundations_Notes.html" class="btn btn-neutral float-left" title="11 · Tokenization foundations"><span class="icon icon-circle-arrow-left"></span> Previous</a>
-        <a href="Class_13_Custom_Domain_Tokenization_Notes.html" class="btn btn-neutral float-right" title="13 · Custom domain tokenization">Next <span class="icon icon-circle-arrow-right"></span></a>
-    </div>
-
-  <hr/>
-
-  <div role="contentinfo">
-    <!-- Copyright etc -->
-  </div>
-
-  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
-</footer>
           
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
-      </div>
-
-    </section>
-
-  </div>
-
-  <div class="rst-versions" role="note" aria-label="Versions">
-  <span class="rst-current-version" data-toggle="rst-current-version">
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
     
-        <span>
-          <a href="https://github.com/builtbyankit/production-ai-engineering-notes" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
-        </span>
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="Class_11_Tokenization_Foundations_Notes.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: 11 · Tokenization foundations">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                11 · Tokenization foundations
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="Class_13_Custom_Domain_Tokenization_Notes.html" class="md-footer__link md-footer__link--next" aria-label="Next: 13 · Custom domain tokenization">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                13 · Custom domain tokenization
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
     
-    
-      <span><a href="Class_11_Tokenization_Foundations_Notes.html" style="color: #fcfcfc">&laquo; Previous</a></span>
-    
-    
-      <span><a href="Class_13_Custom_Domain_Tokenization_Notes.html" style="color: #fcfcfc">Next &raquo;</a></span>
-    
-  </span>
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
 </div>
-    <script src="js/jquery-3.6.0.min.js"></script>
-    <script>var base_url = ".";</script>
-    <script src="js/theme_extra.js"></script>
-    <script src="js/theme.js"></script>
-      <script src="assets/vendor/katex/katex.min.js"></script>
-      <script src="assets/vendor/mermaid/mermaid.min.js"></script>
-      <script src="javascripts/render.js"></script>
-      <script src="search/main.js"></script>
-    <script>
-        jQuery(function () {
-            SphinxRtdTheme.Navigation.enable(true);
-        });
-    </script>
-
-</body>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="assets/vendor/katex/katex.min.js"></script>
+      
+        <script src="assets/vendor/mermaid/mermaid.min.js"></script>
+      
+        <script src="javascripts/render.js"></script>
+      
+    
+  </body>
 </html>

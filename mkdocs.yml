@@ -1,8 +1,6 @@
 site_name: Production AI Engineering Notes
 site_description: Notes for released Krish Naik Academy classes, with code, diagrams, Q&A, and quick revision.
 site_url: https://builtbyankit.github.io/production-ai-engineering-notes/
-repo_url: https://github.com/builtbyankit/production-ai-engineering-notes
-repo_name: GitHub
 edit_uri: ''
 docs_dir: mkdocs_docs
 site_dir: docs
@@ -11,12 +9,20 @@ hooks:
   - scripts/hooks.py
 
 theme:
-  name: readthedocs
-  highlightjs: false
-  collapse_navigation: true
-  sticky_navigation: true
-  navigation_depth: 3
-  prev_next_buttons_location: bottom
+  name: material
+  font: false
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+  palette:
+    primary: blue grey
+    accent: teal
 
 plugins:
   - search
