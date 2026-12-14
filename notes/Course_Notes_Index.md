@@ -1,9 +1,9 @@
 # Production AI / LLM Engineering — Course Notes
 
 **Provider:** Krish Naik Academy
-**Released classes documented:** 32 · 19 July 2026–22 November 2026
-**Recording lengths:** approximately 111 hours 4 minutes
-**Collection:** 1174 live Q&A entries · 107 diagrams
+**Released classes documented:** 37 · 19 July 2026–13 December 2026
+**Recording lengths:** approximately 124 hours 35 minutes
+**Collection:** 1214 live Q&A entries · 113 diagrams
 
 [Course dashboard](https://learn.krishnaikacademy.com/web/courses/details/6a16f8935e281281cd6b1128) · [Instructor resource hub](https://krishnaikacademy.notion.site/Production-AI-Engineering-3a8eba9593d080d7b876e8ced7d541f1)
 
@@ -47,10 +47,24 @@ This collection covers the available recordings documented through the latest se
 | 30 | 15 Nov 2026 | [LlamaIndex Foundations, Chunking and Retrieval](Class_30_LlamaIndex_Foundations_Notes.md) | 3hr 17min 10s |
 | 31 | 21 Nov 2026 | [LlamaIndex Hybrid Retrieval and Fusion](Class_31_LlamaIndex_Hybrid_Retrieval_and_Fusion_Notes.md) | 3hr 22min 02s |
 | 32 | 22 Nov 2026 | [LlamaIndex Reranking and RAG Evaluation](Class_32_LlamaIndex_Reranking_and_RAG_Evaluation_Notes.md) | 3hr 43min 26s |
+| 33 | 28 Nov 2026 | [Query Transformation and Text-to-SQL Foundations](Class_33_Query_Transformation_and_Text_to_SQL_Notes.md) | 3hr 25min 14s |
+| 34 | 3 Dec 2026 | [Text-to-SQL Production Controls and LlamaIndex](Class_34_Text_to_SQL_Production_and_LlamaIndex_Notes.md) | 2hr 2min 11s |
+| 35 | 5 Dec 2026 | [Multimodal RAG with ColPali and Visual Document Retrieval](Class_35_Multimodal_RAG_ColPali_Visual_Retrieval_Notes.md) | 2hr 18min 35s |
+| 36 | 12 Dec 2026 | [Document Parsing with OCR and Layout Detection](Class_36_Document_Parsing_OCR_Layout_Detection_Notes.md) | 2hr 46min 31s |
+| 38 | 13 Dec 2026 | [GraphRAG, Ontologies, and Knowledge Graph Construction](Class_38_GraphRAG_and_Ontology_Notes.md) | 2hr 58min 21s |
+
+## Recordings awaiting transcripts
+
+These recordings are available in the course, but no transcript resource is currently attached. Notes will be added after the source material is available.
+
+| Class | Session | Recording |
+|---|---|---|
+| 37 | 12 Dec 2026 · Introduction to RAG Part 3 Doubt Session | [Watch recording](https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b1e45c40a8643df86d88259) |
+| 39 | 13 Dec 2026 · Introduction to RAG Part 4 Doubt Session | [Watch recording](https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b1f477a5546cda857793f45) |
 
 ## Preparation resources
 
-The three prerequisite entries in the dashboard are external preparation resources. Their links are kept here alongside the 32 live-class notes.
+The three prerequisite entries in the dashboard are external preparation resources. Their links are kept here alongside the 37 live-class notes.
 
 - [Python prerequisites playlist](https://www.youtube.com/watch?v=bPrmA1SEN2k&list=PLZoTAELRMXVNUL99R4bDlVYsncUNvwUBB)
 - [Complete Machine Learning NLP One Shot](https://www.youtube.com/watch?v=ENLEjGozrio)

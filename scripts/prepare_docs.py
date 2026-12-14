@@ -37,6 +37,8 @@ lines = [
     '',
     f'Each chapter includes explanations in teaching order, supplied code excerpts, lecture diagrams, live Q&A, key pointers, and a practice checklist. The collection contains **{qa} Q&A entries** and **{diagrams} diagrams**.',
     '',
+    (f"**Awaiting transcripts:** {len(course.get('pending_recordings', []))} available recordings do not yet have course transcript resources; their details are listed below." if course.get('pending_recordings') else ''),
+    '',
     'Use the sidebar or the table below to open a class. Search the notes using the search box, or open the [quick revision guide](Course_Quick_Revision.md).',
     '',
     '| Class | Topic | Recording length |',
@@ -44,6 +46,16 @@ lines = [
 ]
 for item in course['classes']:
     lines.append(f"| {item['number']:02} | [{item['title']}]({item['file']}) | {item['duration']} |")
+lines += [
+    '',
+    '## Recordings awaiting transcripts',
+    '',
+]
+for item in course.get('pending_recordings', []):
+    pending_date = datetime.strptime(item['date'], '%Y%m%d').strftime('%-d %b %Y')
+    lines.append(f"- Class {item['number']:02} · {item['title']} ({pending_date}): [watch recording]({item['recording']}). No transcript resource is currently attached.")
+if not course.get('pending_recordings'):
+    lines.append('None.')
 lines += [
     '',
     '## Downloads and sources',

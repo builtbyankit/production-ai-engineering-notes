@@ -378,6 +378,91 @@
       "words": 2783,
       "qa": 8,
       "diagrams": 1
+    },
+    {
+      "number": 33,
+      "title": "Query Transformation and Text-to-SQL Foundations",
+      "date": "20261128",
+      "duration": "3hr 25min 14s",
+      "recording": "https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b0b70b9a87b3066ae731dc1",
+      "file": "Class_33_Query_Transformation_and_Text_to_SQL_Notes.md",
+      "nav_section": "RAG and agents",
+      "nav_title": "33 · Query transformation and Text-to-SQL",
+      "words": 2126,
+      "qa": 8,
+      "diagrams": 1
+    },
+    {
+      "number": 34,
+      "title": "Text-to-SQL Production Controls and LlamaIndex",
+      "date": "20261203",
+      "duration": "2hr 2min 11s",
+      "recording": "https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b125420c7463c9a0ea2e0e4",
+      "file": "Class_34_Text_to_SQL_Production_and_LlamaIndex_Notes.md",
+      "nav_section": "RAG and agents",
+      "nav_title": "34 · Text-to-SQL production and LlamaIndex",
+      "words": 2081,
+      "qa": 7,
+      "diagrams": 1
+    },
+    {
+      "number": 35,
+      "title": "Multimodal RAG with ColPali and Visual Document Retrieval",
+      "date": "20261205",
+      "duration": "2hr 18min 35s",
+      "recording": "https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b14a54c9f85836531e30dcf",
+      "file": "Class_35_Multimodal_RAG_ColPali_Visual_Retrieval_Notes.md",
+      "nav_section": "RAG and agents",
+      "nav_title": "35 · ColPali visual retrieval",
+      "words": 1522,
+      "qa": 8,
+      "diagrams": 1
+    },
+    {
+      "number": 36,
+      "title": "Document Parsing with OCR and Layout Detection",
+      "date": "20261212",
+      "duration": "2hr 46min 31s",
+      "recording": "https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b1debea0a8643df86be80dd",
+      "file": "Class_36_Document_Parsing_OCR_Layout_Detection_Notes.md",
+      "nav_section": "RAG and agents",
+      "nav_title": "36 · Document parsing and OCR",
+      "words": 1578,
+      "qa": 8,
+      "diagrams": 1
+    },
+    {
+      "number": 38,
+      "title": "GraphRAG, Ontologies, and Knowledge Graph Construction",
+      "date": "20261213",
+      "duration": "2hr 58min 21s",
+      "recording": "https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b1f475e165d4790c0b39300",
+      "file": "Class_38_GraphRAG_and_Ontology_Notes.md",
+      "nav_section": "RAG and agents",
+      "nav_title": "38 · GraphRAG and ontologies",
+      "words": 2634,
+      "qa": 9,
+      "diagrams": 2
+    }
+  ],
+  "pending_recordings": [
+    {
+      "number": 37,
+      "title": "Introduction to RAG Part 3 Doubt Session",
+      "date": "20261212",
+      "duration": "23min 49s",
+      "recording": "https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b1e45c40a8643df86d88259",
+      "status": "transcript unavailable",
+      "blocker": "The course lesson has no transcript resource."
+    },
+    {
+      "number": 39,
+      "title": "Introduction to RAG Part 4 Doubt Session",
+      "date": "20261213",
+      "duration": "15min 59s",
+      "recording": "https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b1f477a5546cda857793f45",
+      "status": "transcript unavailable",
+      "blocker": "The course lesson has no transcript resource."
     }
   ]
 }

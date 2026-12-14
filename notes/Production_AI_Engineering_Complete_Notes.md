@@ -1,9 +1,9 @@
 # Production AI / LLM Engineering — Course Notes
 
 **Provider:** Krish Naik Academy
-**Released classes documented:** 32 · 19 July 2026–22 November 2026
-**Recording lengths:** approximately 111 hours 4 minutes
-**Collection:** 1174 live Q&A entries · 107 diagrams
+**Released classes documented:** 37 · 19 July 2026–13 December 2026
+**Recording lengths:** approximately 124 hours 35 minutes
+**Collection:** 1214 live Q&A entries · 113 diagrams
 
 [Course dashboard](https://learn.krishnaikacademy.com/web/courses/details/6a16f8935e281281cd6b1128) · [Instructor resource hub](https://krishnaikacademy.notion.site/Production-AI-Engineering-3a8eba9593d080d7b876e8ced7d541f1)
 
@@ -45,6 +45,11 @@ This collection covers the available recordings documented through the latest se
 - [Class 30: LlamaIndex Foundations, Chunking and Retrieval](#class-30)
 - [Class 31: LlamaIndex Hybrid Retrieval and Fusion](#class-31)
 - [Class 32: LlamaIndex Reranking and RAG Evaluation](#class-32)
+- [Class 33: Query Transformation and Text-to-SQL Foundations](#class-33)
+- [Class 34: Text-to-SQL Production Controls and LlamaIndex](#class-34)
+- [Class 35: Multimodal RAG with ColPali and Visual Document Retrieval](#class-35)
+- [Class 36: Document Parsing with OCR and Layout Detection](#class-36)
+- [Class 38: GraphRAG, Ontologies, and Knowledge Graph Construction](#class-38)
 
 ---
 
@@ -16984,6 +16989,786 @@ Continue testing retrieval and reranking together, then use evaluation results t
 - [Sentence Transformers Cross-Encoder documentation](https://www.sbert.net/examples/cross_encoder/applications/README.html) for the retrieve-then-rerank pattern.
 
 **Code provenance:** no instructor notebook or code repository was linked for this class. The source resource was the Jina model card, which provides a local usage shape. The notes do not reproduce runnable lesson code or any API credential. Code/API details should be checked against the library version used by the course before execution.
+
+[Back to course index](Course_Notes_Index.md)
+
+---
+
+<a id="class-33"></a>
+
+# Class 33: Query Transformation and Text-to-SQL Foundations
+
+**Date:** 28 November 2026<br>
+**Instructor:** Yash Patil<br>
+**Recording:** [Watch Class 33](https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b0b70b9a87b3066ae731dc1)<br>
+**Duration:** 3 hr 25 min 14 sec<br>
+**Scope:** Text-to-text query transformation patterns; metadata-aware routing and filtering; hypothetical-answer retrieval; and the first half of a guarded Text-to-SQL agent.
+
+## Quick Updates
+
+- Yash covered the session for Paul and shared the course notebook repository, which contains query-transformation examples and the LangChain Text-to-SQL project.
+- The session was split between improving retrieval inputs and translating natural-language questions into SQL for structured data.
+- The Text-to-SQL walkthrough began the production controls: inspect database structure, parse generated SQL, reject unsafe statements, cap returned rows, and run the guard inside the query-execution tool.
+
+## Session map
+
+```mermaid
+flowchart LR
+  U[User question and conversation context] --> T[Choose a query transformation]
+  T --> R[Retrieve from relevant indexes or filtered metadata]
+  R --> C[Grounded context]
+  C --> G[Generate an answer]
+  U --> S[Text-to-SQL agent]
+  S --> I[Inspect tables and relevant schemas]
+  I --> V[Review and validate SQL]
+  V --> X[Execute through a guarded read-only path]
+  X --> A[Natural-language answer]
+```
+
+Query transformation changes the retrieval request or selects where to look. It does not change the indexed source data. Text-to-SQL addresses a different route: it translates a natural-language question into a database query, so the generated query needs stronger execution controls than a normal retrieval prompt.
+
+## Why transform a query?
+
+A basic RAG path embeds a user query, retrieves the nearest chunks, and sends those chunks plus the original question to a language model. This can fail when a query is underspecified, depends on earlier turns, contains several information needs, or uses language that does not match the indexed documents. Yash framed query transformation as preparing a better retrieval request before search.
+
+The transformation itself is another model or decision step. It adds latency and cost, and it can introduce incorrect assumptions. Evaluate whether it improves retrieval and final answers on a representative set. Keep the original question and transformed form available for tracing and debugging. Query enhancement is not a prompt-injection defense; authorization and safety checks belong in separate controls.
+
+### Query rewriting and contextual enhancement
+
+Rewriting makes an underspecified question more explicit. If a user asks “What is it?” after several turns, a rewriter can use the conversation history to resolve the referent before search. The instructor also showed adding a user profile or skill level so that a broad question such as “What are the best practices?” gets a more useful search phrasing.
+
+The rewriter should receive only the context needed for the task: relevant conversation turns, a compact history summary, and profile attributes that the user has supplied or that the application is permitted to use. A rewrite can incorrectly infer intent or expose profile data if that context is passed indiscriminately. For important requests, compare retrieval from the original and rewritten query, or ask a clarification question when the ambiguity cannot be resolved safely.
+
+### Step-back prompting
+
+A step-back query asks for broader background that can help answer the original, narrower question. The class contrasted “add specific retrieval terms” with “zoom out to the broader concept.” For example, a question about climate-change effects can be paired with a query about how climate change affects ecosystems and natural systems.
+
+This can surface background evidence the narrow wording misses. Keep the original question in the final-answer prompt and treat step-back results as supplementary context; otherwise the answer may drift to the broader topic.
+
+### Query decomposition and multi-query generation
+
+Decomposition splits a compound question into distinct subquestions, retrieves evidence for each, then combines the results. Yash illustrated this with separate climate questions about biodiversity, weather and natural disasters, oceans and freshwater, and soil. Each subquestion should cover a different information need; duplicate subquestions waste calls and context.
+
+Multi-query generation instead asks the same question with different wording. The goal is to retrieve equivalent evidence through alternate phrasing, then deduplicate and combine results. This is not the same as decomposition, which seeks evidence for different aspects. Run independent retrieval calls concurrently only when the retriever and downstream aggregation support it, and preserve provenance so a combined answer can be traced to its source chunks.
+
+The instructor referred to sequential and multi-step questions too: a later question may depend on an answer from an earlier one. In that case, represent the dependency explicitly; do not treat sequential reasoning as a list of independent rewrites.
+
+### Routing and metadata filters
+
+A router selects the most relevant source or index for a question. The class’s student-advising example used separate sources for course, mentor, and exam information. A route narrows where retrieval occurs; it does not itself retrieve the answer. The route should be checked against available sources, and a no-match or low-confidence outcome should have a defined fallback.
+
+Metadata translation extracts filters from natural language, such as topic, publication year, price, or category. A vector store can apply those filters before or during similarity search, reducing irrelevant candidates. This only works when the metadata was populated consistently during ingestion and the filter values exist in the store’s actual schema. The instructor’s example of “after 2020” and a topic filter assumes those fields have been indexed and that the natural-language condition has been mapped correctly.
+
+Query compression removes filler wording while retaining the user’s search intent and essential terms. The class demonstrated keeping recent conversation context so that a short follow-up can retain its topic. Compression should be validated against retrieval quality; shorter prompts are not automatically better.
+
+### Hypothetical document embeddings
+
+The instructor described generating one or more possible answers to a question, embedding those hypothetical answers alongside or instead of the query, and retrieving documents that are semantically closer to answer-shaped text. This is often called HyDE (Hypothetical Document Embeddings). The generated answer is a retrieval aid, not evidence. It may be wrong or unrelated to the corpus, so the final answer must still be grounded in retrieved source documents. Yash favored trying this for research-heavy material and warned it can misdirect other applications.
+
+## Text-to-SQL: convert, validate, execute, explain
+
+Natural-language-to-SQL is not just string conversion. A useful flow must provide enough schema context, validate what the model proposes, execute with constrained database access, and explain the result. The class used an e-commerce Postgres database and demonstrated tools for listing tables, retrieving schema and sample rows, checking SQL, and executing SQL through a deterministic guard.
+
+The linked instructor project now records an important security boundary: prompts and SQL parsers are defense-in-depth, while the database role must enforce read-only permissions. Do not connect an agent to a production owner account. The linked repository’s current setup recommends a separate read-only role and a development database branch.
+
+### Parse SQL and reject unsafe shapes
+
+The LangChain notebook parses statements with SQLGlot and inspects the syntax tree. It requires one statement, allows only a `SELECT`, rejects destructive or privilege-changing operations, blocks access to internal catalogs, and adds a row limit. Parsing provides a structured way to inspect the query; it does not replace database permissions, query timeouts, cost limits, or review of the SQL dialect and functions allowed by the application.
+
+A representative excerpt from the instructor’s notebook:
+
+```python
+from sqlglot import exp, parse as sqlglot_parse
+
+ROW_CAP = 100
+
+
+def guard(query: str) -> str:
+    statements = [s for s in sqlglot_parse(query, dialect="postgres")]
+    if len(statements) != 1 or statements[0] is None:
+        raise ValueError("Refused: expected exactly one SQL statement.")
+
+    stmt = statements[0]
+    if not isinstance(stmt, exp.Select):
+        raise ValueError(
+            f"Refused: only SELECT queries are allowed, got {stmt.key.upper()}."
+        )
+
+    forbidden = (exp.Insert, exp.Update, exp.Delete, exp.Drop,
+                 exp.TruncateTable, exp.Alter, exp.Create, exp.Grant,
+                 exp.Revoke, exp.Merge)
+    for node in stmt.walk():
+        if isinstance(node, forbidden):
+            raise ValueError("Refused: query contains a forbidden operation.")
+        if isinstance(node, exp.Table) and node.db.lower() in (
+            "pg_catalog", "information_schema"
+        ):
+            raise ValueError("Refused: catalog access is not permitted.")
+
+    # Do not truncate a scalar aggregate to a partial input set.
+    has_agg = stmt.find(exp.AggFunc) is not None
+    has_group = stmt.find(exp.Group) is not None
+    if not stmt.args.get("limit") and (has_group or not has_agg):
+        stmt = stmt.limit(ROW_CAP)
+    return stmt.sql(dialect="postgres")
+```
+
+This is the notebook’s guard logic. In the project’s executor, the guard runs immediately before execution. A separate LLM query checker can suggest repairs for common SQL mistakes, but it is advisory; deterministic code and database permissions remain authoritative.
+
+### Tool boundaries and observability
+
+The agent first discovers tables, then asks only for schemas relevant to the question. The query checker and guarded executor are separate tools, and the executor calls the guard itself so the model cannot bypass validation by skipping a prior tool. Errors can be returned to the agent as feedback for a bounded correction attempt; do not allow unbounded retries or use the agent’s self-assessment as proof that a query is safe.
+
+Yash also showed Langfuse tracing for model calls, tool inputs and outputs, latency, and cost. Traces help diagnose incorrect table selection and SQL generation. Redact secrets and sensitive row data before recording telemetry, and define retention and access controls for production traces.
+
+## Live Q&A Highlights
+
+| Question / topic | Key answer and follow-up |
+|---|---|
+| Does the LLM need the whole RAG corpus to rewrite a query? | No. The rewrite can use the question, conversation history, and permitted user context. The corpus itself is not changed by rewriting. |
+| Is query rewriting always a separate model call? | The instructor said it often is, while noting that the architecture depends on the use case. A lightweight model or a gate can reduce the cost of rewriting every request. |
+| How do routing and metadata filtering differ from agentic RAG? | Routing chooses a source; metadata filtering constrains retrieval. Agentic RAG is a broader orchestration pattern that may control retrieval, tools, and answer generation. |
+| Can several transformation methods be combined? | Yes, but combine selectively and evaluate the whole flow. Mandatory routing/filtering and optional rewriting should be chosen based on the application’s measured failure modes. |
+| What is the cost and latency tradeoff? | A transformation adds work, so Yash recommended considering smaller models or a decision model before a large general model. The session did not establish a reliable price or latency benchmark. |
+| Why were transformations absent from the instructor’s earlier demo project? | Yash said that project was an intermediate example; a more advanced enterprise RAG project included query transformations. |
+| Where are Python static methods useful in AI projects? | Yash described them as a general object-oriented programming tool for helper or utility functions, not an AI-specific feature. |
+| Can subqueries run in parallel? | Yes, independent retrieval calls can use Python async/concurrency patterns. Preserve the dependency order when a later subquestion needs an earlier answer. |
+
+## What's Next
+
+Continue the Text-to-SQL implementation with production controls, evaluation, human approval, and a LlamaIndex query-engine version. The instructor deferred the human-in-the-loop and evaluation walkthrough to the next session.
+
+## Key Pointers to Remember
+
+- Transform a query to address a measured retrieval problem; keep the original question for grounding.
+- Multi-query retrieval seeks alternate phrasings of the same need; decomposition retrieves evidence for distinct needs.
+- Routes and metadata filters depend on accurate source inventories and metadata.
+- Hypothetical answers are retrieval hints, not authoritative facts.
+- Put the SQL parser guard inside the executor, and enforce read-only access at the database role.
+- Review only the relevant table schemas and keep tool retries bounded.
+- Instrument the flow, but redact credentials and sensitive result data from traces.
+
+## Action Items After Class 33
+
+- Compare original-query retrieval with rewrite, step-back, and multi-query variants on a small labeled set.
+- Check that each metadata filter maps to a real, populated field and has a defined no-match behavior.
+- Review the linked LangChain notebook’s complete SQLGlot guard and test it against the target Postgres dialect.
+- Configure a read-only database role and test the agent against a non-production database.
+- Inspect traces for wrong table selection, failed SQL, excessive retries, latency, and sensitive data exposure.
+
+## Sources and provenance
+
+- Course recording and full transcript, 28 November 2026; reviewed through the closing doubt session.
+- [Instructor’s Text-to-SQL repository](https://github.com/sourangshupal/text2sql-genai), especially `notebooks/01_langchain_sql_agent.ipynb`, `notebooks/02_llamaindex_text2sql.ipynb`, `scripts/schema.sql`, and `README.md`. The README explains that the database role—not the prompt—is the security boundary.
+- Course whiteboard: [Query transformation notes](https://www.tldraw.com/p/rx9EWha6m2PJGEtO9sA-8?d=v-2390.-3534.7572.5344.page). The shared board could not be rendered for independent inspection during this notes pass; diagrams here summarize the transcript and are not a transcription of that board.
+- [LangChain human-in-the-loop middleware](https://docs.langchain.com/oss/python/langchain/human-in-the-loop), [SQLGlot project and parser](https://github.com/tobymao/sqlglot), and [SQLAlchemy connection pooling](https://docs.sqlalchemy.org/en/21/core/pooling.html). SQLAlchemy’s `pool_pre_ping` checks connection liveness at checkout; it does not recover a transaction that fails mid-operation.
+
+**Code provenance:** the SQLGlot guard excerpt is adapted from the linked LangChain notebook, including its aggregate-aware row-cap logic. No credentials or raw transcript text are included.
+
+[Back to course index](Course_Notes_Index.md)
+
+---
+
+<a id="class-34"></a>
+
+# Class 34: Text-to-SQL Production Controls and LlamaIndex
+
+**Date:** 3 December 2026<br>
+**Instructor:** Yash Patil<br>
+**Recording:** [Watch Class 34](https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b125420c7463c9a0ea2e0e4)<br>
+**Duration:** 2 hr 2 min 11 sec<br>
+**Scope:** Human approval before SQL execution; result-based Text-to-SQL evaluation; LlamaIndex query engines; schema retrieval; and column-value entity grounding.
+
+## Quick Updates
+
+- The session continued Class 33’s Text-to-SQL implementation and moved from a demo agent toward a safer, measurable design.
+- Yash demonstrated LangGraph-backed approval interrupts, a 25-question evaluation set, and LlamaIndex query engines over the same Postgres data.
+- The instructor’s linked repository includes both notebooks and calls out a critical limitation: packaged Text-to-SQL engines should use a read-only database role because a prompt is not a security boundary.
+
+## Session map
+
+```mermaid
+flowchart TD
+  Q[Natural-language question] --> T[Select relevant tables and values]
+  T --> L[Generate SQL]
+  L --> H{Human approval required?}
+  H -->|Yes| A[Approve, edit, or reject]
+  H -->|No / approved| G[Database role and SQL controls]
+  A -->|Approved| G
+  A -->|Edited| G
+  A -->|Rejected| E[Return safe refusal]
+  G --> X[Execute query]
+  X --> R[Compare result with gold result]
+  X --> N[Explain result in natural language]
+```
+
+Human review, database permissions, query validation, and evaluation solve different problems. Approval lets a reviewer inspect a proposed action. Database permissions constrain what any generated query can do. Evaluation checks whether answers meet known expectations. None substitutes for the others.
+
+## Human approval in the agent loop
+
+Yash added `HumanInTheLoopMiddleware` to the LangChain agent and configured an interrupt on the SQL execution tool. A checkpointer stores the state while execution is paused; the run resumes on the same thread after an approval decision. The instructor used `InMemorySaver` for the notebook demonstration. That is suitable for a short-lived demo, not durable review workflows: a production deployment needs persistent checkpoint storage, stable thread IDs, an approval UI, identity/authorization checks, and operational handling for abandoned or stale requests.
+
+The approval screen should show enough context for an informed decision: the user’s question, proposed SQL, affected tables, a cost or row estimate where available, and why the request needs review. The reviewer should be able to approve, reject, or edit as the policy permits. Yash suggested gates for sensitive access, unusual business interpretations, or expensive queries. A universal interrupt can erase the self-service benefit, so define thresholds and policies based on risk.
+
+Representative code from the linked instructor notebook:
+
+```python
+from langchain.agents import create_agent
+from langchain.agents.middleware import HumanInTheLoopMiddleware
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.types import Command
+
+hitl_agent = create_agent(
+    model,
+    tools,
+    system_prompt=SYSTEM_PROMPT,
+    middleware=[HumanInTheLoopMiddleware(
+        interrupt_on={"sql_run_query": True},
+        description_prefix="SQL execution pending approval",
+    )],
+    checkpointer=InMemorySaver(),
+)
+
+config = {"configurable": {"thread_id": "demo-1"}}
+# First stream pauses before sql_run_query executes.
+# After review, resume with the same thread/config:
+resume = Command(resume={"decisions": [{"type": "approve"}]})
+```
+
+The linked notebook continues by streaming the agent with `config`, reading the interrupt, then streaming `resume` against the same thread. Current LangChain documentation describes approval, editing, rejection, and human responses as possible decision types, depending on the configured policy. A real review flow must persist the checkpoint across process restarts; an in-memory notebook checkpoint does not provide that durability.
+
+## Evaluate answers by executing both queries
+
+The instructor introduced a fixed set of 25 natural-language questions paired with gold SQL in `evals/questions.jsonl`. The agent receives only the question. The evaluator runs both the agent’s executed query and the gold query against the same database, normalizes the result rows, and compares the result sets. This is more meaningful than comparing SQL strings because different SQL statements can produce the same correct answer.
+
+The notebook reported 16 correct answers out of 25 (64%) for the demonstrated run. Treat that figure as a snapshot of the course’s specific model, schema, prompt, and evaluation set—not as a general Text-to-SQL benchmark. The instructor recommended using traces to investigate failed examples, then expanding diagnostics with task-specific measures. Results need careful normalization: set comparison can discard duplicate rows or ordering, and float rounding can hide meaningful differences. If ordering, multiplicity, null semantics, or exact formatting matter to the application, include those requirements in the metric or use a more appropriate comparison.
+
+A compact excerpt from the linked notebook shows the core result comparison:
+
+```python
+def norm(rows):
+    return {
+        tuple(round(v, 2) if isinstance(v, float) else v for v in row)
+        for row in rows
+    }
+
+want = norm(run_sql(item["gold_sql"]))
+got = norm(run_sql(agent_executed_sql))
+correct = got == want
+```
+
+The actual notebook obtains `agent_executed_sql` from the execution trace and wraps each question in a Langfuse span with its question ID and gold SQL metadata. The metadata should be access-controlled: even when SQL contains no credentials, query text and result rows may reveal sensitive business information.
+
+## LlamaIndex query engines
+
+Yash contrasted LangChain’s agent loop and custom tools with LlamaIndex’s composable query engines. The instructor project demonstrates three levels:
+
+1. `NLSQLTableQueryEngine` for a fixed allow-list of tables.
+2. `SQLTableRetrieverQueryEngine` to retrieve relevant table schemas for a question, using table names and contextual descriptions as the indexed text.
+3. `NLSQLRetriever` composed with `RetrieverQueryEngine` when more control over the retrieval/synthesis pieces is needed.
+
+The fixed-table baseline is concise:
+
+```python
+from llama_index.core.query_engine import NLSQLTableQueryEngine
+
+query_engine = NLSQLTableQueryEngine(
+    sql_database=sql_database,
+    tables=["orders", "order_items", "products", "categories"],
+    llm=llm,
+)
+
+response = query_engine.query(
+    "Which product category generated the most revenue?"
+)
+```
+
+The `tables` list is an allow-list for the example. When a schema is small and stable, selecting tables explicitly reduces irrelevant context. When the database grows, a table retriever can embed table names and short, meaningful descriptions, then return only the top relevant schemas at query time. The instructor’s notebook creates `SQLTableSchema` objects, maps them with `SQLTableNodeMapping`, indexes them in a `VectorStoreIndex`, and uses the index retriever in `SQLTableRetrieverQueryEngine`.
+
+This retrieval layer reduces how much schema context reaches the model; it does not authorize SQL or make execution safe. The linked notebook explicitly separates the LlamaIndex variant and uses a database account with read-only permissions because the packaged engine executes model-generated SQL without the custom SQLGlot guard used by the LangChain notebook. The current repository’s setup and comments make the database role the final security boundary. Use a disposable or branched database for experiments, not an owner credential on production data.
+
+### Entity grounding for column values
+
+Schema names explain structure, but not necessarily the values that appear in rows. The instructor’s example asked for customers in the “US,” while the database stored “United States.” A model can generate syntactically valid SQL that returns no matches because it guessed the wrong label.
+
+The LlamaIndex notebook addresses this with column-value retrievers. It reads distinct values from selected columns (for example, `customers.country` and `orders.status`), embeds those values, and retrieves likely matches during Text-to-SQL generation. This can ground aliases and domain-specific vocabulary. It does not require embedding every row. Select columns deliberately: high-cardinality names, identifiers, or sensitive fields can add cost, expose data, or retrieve noisy matches. Apply access controls and data-minimization rules before indexing values.
+
+The code pattern from the instructor notebook is:
+
+```python
+COL_VALUE_COLUMNS = {"customers": ["country"], "orders": ["status"]}
+cols_retrievers = {table: {} for table in TABLES}
+
+for table, columns in COL_VALUE_COLUMNS.items():
+    for column in columns:
+        with engine.connect() as conn:
+            values = conn.execute(
+                text(f'SELECT DISTINCT "{column}" FROM public."{table}"')
+            ).all()
+        nodes = [TextNode(text=value[0]) for value in values]
+        index = VectorStoreIndex(
+            nodes,
+            embed_model=OpenAIEmbedding(model="text-embedding-3-small"),
+        )
+        cols_retrievers[table][column] = index.as_retriever(
+            similarity_top_k=3
+        )
+```
+
+The notebook pre-creates an empty dictionary for every table because the query engine expects a `cols_retrievers` entry for each indexed table. The shown SQL identifier interpolation is safe only because `table` and `column` come from a fixed, trusted allow-list in code. Do not interpolate arbitrary user-provided identifiers into SQL.
+
+## Compare the frameworks by control and responsibility
+
+LangChain makes the tool and agent loop explicit: table discovery, schema selection, SQL checking, guard enforcement, query execution, repair feedback, optional human review, and telemetry are visible pieces that a team can change. LlamaIndex packages common patterns into query engines and retrieval objects, which can shorten implementation and help with schema selection and value grounding.
+
+Those are different abstractions, not different security guarantees. The linked project’s LlamaIndex notebook explains that the packaged engine can execute destructive SQL if connected with owner credentials, so it replaces those credentials with a read-only role. If an application needs richer policy controls, add database-level permissions, limits, timeouts, validation, and approval around the engine. Do not assume an abstraction automatically provides the same safeguards as the custom LangChain guard.
+
+## Live Q&A Highlights
+
+| Question / topic | Key answer and follow-up |
+|---|---|
+| Is there a timeout in the notebook’s human-approval example? | No. The instructor said the example waits until the run is resumed. Production systems need explicit expiry, cancellation, escalation, and cleanup behavior. |
+| Doesn’t human approval undermine natural-language self-service? | It can if applied to every query. Use approval for defined risk thresholds or privileged operations, and allow routine read-only queries to flow under policy. |
+| How should the evaluation score improve? | Inspect failed traces and classify causes such as wrong table, join, filter, or result interpretation. Add task-specific metrics and improve the data/context or prompts based on evidence. |
+| Should we compare generated SQL text to gold SQL? | No. Multiple queries may be semantically equivalent. The demonstrated evaluation executes both against the same database and compares normalized results. |
+| What protects the LlamaIndex query engine from destructive SQL? | The linked project uses a database read-only role for that notebook. A prompt alone is not a security control; stronger SQL validation can be added as defense-in-depth. |
+| What should be embedded for table retrieval? | Table names and useful descriptions/context, not entire table contents. At query time, retrieve only the most relevant table schemas. |
+| How can the model handle values such as “US” versus “United States”? | Retrieve representative distinct values from selected columns and use them as entity-grounding context. Choose columns and values carefully to control privacy, cardinality, and cost. |
+
+The session ended after the instructor opened a short doubt period; no additional substantive closing exchange is present in the available transcript. The table captures the technical questions asked during the lesson and its closing review.
+
+## What's Next
+
+The session completed the planned LlamaIndex Text-to-SQL walkthrough. Yash shared the whiteboard and code repository for further practice. The course recording list then moves to the next RAG session.
+
+## Key Pointers to Remember
+
+- Use persistent checkpoint storage and a stable thread ID when human approval must survive a restart.
+- Define the approval policy around risk; provide reviewers with the question, SQL, affected tables, and useful cost context.
+- Compare executed results with gold results rather than comparing SQL strings.
+- Design result normalization to preserve the semantics that matter, including duplicates, ordering, nulls, and numeric precision.
+- Retrieve relevant table schemas instead of sending an entire large schema to the model.
+- Schema retrieval is not SQL authorization; enforce read-only access through the database role.
+- Entity grounding addresses vocabulary mismatches with selected column values, but value indexing can create privacy and cardinality risks.
+
+## Action Items After Class 34
+
+- Add a persistent checkpointer, reviewer identity, approval UI, expiry, and rejection handling before using HITL beyond a notebook.
+- Run the course evaluation set and inspect every failure category; expand the set with representative business questions and adversarial cases.
+- Use result-set comparison only where unordered set semantics are correct; add checks for duplicates, order, nulls, and numeric tolerance as needed.
+- Compare fixed-table and retriever-based LlamaIndex flows on schema selection, answer accuracy, latency, and cost.
+- Use a read-only role and non-production data for all model-generated SQL; keep secrets out of prompts, traces, and published examples.
+- Ground only selected, non-sensitive high-value columns and measure whether retrieval improves SQL execution accuracy.
+
+## Sources and provenance
+
+- Course recording and full transcript, 3 December 2026; reviewed through the end of the available recording.
+- [Instructor’s Text-to-SQL repository](https://github.com/sourangshupal/text2sql-genai), especially `notebooks/01_langchain_sql_agent.ipynb`, `notebooks/02_llamaindex_text2sql.ipynb`, `evals/questions.jsonl`, and `scripts/schema.sql`. The repository’s README and LlamaIndex notebook describe the read-only database role as the security boundary.
+- Course whiteboard: [Text-to-SQL implementation notes](https://www.tldraw.com/p/rx9EWha6m2PJGEtO9sA-8?d=v380.15075.4753.2176.page). The shared board could not be rendered for independent inspection in this notes pass; diagrams here summarize the transcript and linked notebooks.
+- [LangChain human-in-the-loop documentation](https://docs.langchain.com/oss/python/langchain/human-in-the-loop), [LlamaIndex SQL table retrieval query engine API](https://developers.llamaindex.ai/python/framework-api-reference/query_engine/retriever/), and [SQLAlchemy connection pooling](https://docs.sqlalchemy.org/en/21/core/pooling.html). SQLAlchemy documents `pool_pre_ping` as a checkout-time liveness check; it does not retry a failed in-flight transaction.
+
+**Code provenance:** example snippets are adapted from the linked instructor notebooks. The LlamaIndex value lookup uses only trusted table/column identifiers from an application-defined allow-list. No live credentials, database URLs, or raw transcript text are included.
+
+[Back to course index](Course_Notes_Index.md)
+
+---
+
+<a id="class-35"></a>
+
+# Class 35: Multimodal RAG with ColPali and Visual Document Retrieval
+
+**Date:** 5 December 2026<br>
+**Instructor:** Paul<br>
+**Recording:** [Watch Class 35](https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b14a54c9f85836531e30dcf)<br>
+**Duration:** 2 hr 18 min 35 sec<br>
+**Scope:** Visual retrieval over document pages, ColPali and late interaction, a GPU-backed indexing/query demonstration, and when this heavier approach is worth its cost.
+
+## Quick Updates
+
+- The class opened the multimodal document-processing module and focused on images in documents; audio was deferred.
+- Paul previewed OCR/layout detection as the next step in the module and said later sessions would cover graph and vectorless retrieval.
+- The ColPali demonstration depended on a GPU. Colab/Kaggle allocation problems interrupted setup; the class eventually ran a T4/A100-backed workflow.
+
+## Session map
+
+```mermaid
+flowchart LR
+  PDF[PDF pages] --> IMG[Render each page as an image]
+  IMG --> ENC[Vision-language encoder]
+  ENC --> MV[Multi-vector page representations]
+  MV --> IDX[Vector / late-interaction index]
+  Q[Text query] --> RET[Retrieve and rank pages]
+  IDX --> RET
+  RET --> CTX[Selected page images and metadata]
+  CTX --> GEN[Vision-language answer model]
+  GEN --> A[Answer with page-level evidence]
+```
+
+This is a page-oriented retrieval path: it keeps visual evidence such as charts, tables, and layout in view instead of reducing every page to extracted text before retrieval. It still has to render, encode, store, retrieve, and pass evidence to a model, so “no chunking” does not mean “no processing.”
+
+## Why visual document retrieval?
+
+Text extraction is often enough for prose-heavy documents. It can lose relationships encoded in page layout, tables, diagrams, typography, and infographics. A caption or OCR text can preserve some meaning, but it may omit details that the user later asks about. Paul framed the choice around the source material: use a visual route when visual evidence is central; keep a conventional text RAG pipeline for mostly textual corpora.
+
+He used a rough visual-feature progression—pixels, textures, patterns, object parts, objects, scenes, and video—to explain why a short caption cannot represent every detail in an image. This is an intuition, not a fixed taxonomy of stages shared by all vision models.
+
+## ColPali and late interaction
+
+The class discussed ColPali as a model family that embeds rendered document pages as images and returns multiple visual vectors per page. A late-interaction scorer compares the query representation with the page’s vectors during retrieval. This differs from first extracting text, splitting it into text chunks, and embedding each chunk independently. The original ColPali paper describes this page-image and multi-vector retrieval approach; the model and scoring details are implementation-specific ([ColPali paper](https://arxiv.org/abs/2407.01449)).
+
+The practical implication is that page structure can contribute directly to retrieval. The page number, source, and other identifiers should remain attached as metadata so a retrieved visual result can be traced back to the source. Paul noted that a page-level result may be less fine-grained than a text span: retrieval can identify a relevant page without pinpointing the exact phrase or region.
+
+The instructor contrasted this with a custom multimodal pipeline that separates text, tables, figures, and images into distinct chunks and records each chunk’s modality. That approach offers more control and can preserve precise text spans, but requires parsing, routing, metadata, and chunk relationships. The whole-page approach treats the page as one visual retrieval unit rather than separately classifying its contents.
+
+## GPU-backed indexing and querying
+
+The live notebook used a ColPali/Byaldi-style engine with a PDF rendered page by page. The instructor indexed a research-paper PDF, retrieved top candidates for a text query, and passed a selected page image to a vision-language model to answer questions about a table or figure. He showed that the model could answer a question about a table value and describe a transformer diagram, then encouraged testing with harder questions and different documents.
+
+The demonstration was not a controlled accuracy benchmark. It used a small set of research-paper pages, produced both successful and uncertain retrievals, and depended on a GPU. The instructor estimated that the retrieval/encoding model needs GPU capacity at indexing time and at query time; a continuously available GPU can materially increase operating cost. He had not used this approach in production and presented cost and weaker fine-grained transparency as reasons to evaluate alternatives.
+
+No executable code cell was preserved in the transcript, so this note records the demonstrated workflow rather than reconstructing a code sample from memory.
+
+## When to use it—and what to measure
+
+Use visual page retrieval when the answer depends on figures, charts, tables, or other visual relationships that text extraction would flatten or discard. For text-only documents, a conventional text pipeline is usually simpler. Before selecting a model, compare retrieval quality on representative pages, latency, GPU memory, throughput, hosting needs, language coverage, licensing, and end-to-end cost.
+
+The notebook’s image-based approach removes text-chunk construction from that retrieval path, but it does not eliminate page rendering, embedding, index maintenance, model hosting, source metadata, or answer verification. A small top-K result and page-level provenance help limit the context sent to the answer model. Evaluate failures on dense tables, low-quality scans, multilingual pages, and questions requiring evidence across multiple pages; the class did not demonstrate a validated multi-hop strategy.
+
+## Production RAG and operating considerations
+
+In the closing discussion, Paul recommended collecting user feedback and evaluating samples asynchronously in batches rather than running expensive evaluation on the inference server for every response. A separate evaluation worker or scheduled job can keep evaluation from competing with online inference resources. This is one operating pattern, not a prohibition on real-time checks: lightweight validation and safety controls may still belong on the request path.
+
+For scale, the discussion raised replicas and multi-region database deployments, multi-tenancy, and vector quantization as possible tools. These choices depend on the vector database, workload, consistency needs, and measured memory/latency tradeoffs; the session did not define universal vector-count thresholds.
+
+## Live Q&A Highlights
+
+| Question / topic | Key answer and follow-up |
+|---|---|
+| How does page-image embedding work, and is the page split into text chunks? | The page image is encoded into visual vectors and retrieved as a page-level unit; the instructor contrasted it with separately chunked text and images. Keep page/source metadata for traceability. |
+| What if a page contains both text and images? | The page-oriented path handles the page together; a custom multimodal pipeline can instead split text, tables, and images and label each chunk’s modality. Choose based on the needed granularity and visual content. |
+| Is page retrieval as transparent as text retrieval? | Not always. It may identify a useful page without locating the exact supporting span, so preserve page IDs and inspect returned evidence. |
+| How should RAG quality be monitored in production? | Capture feedback and examples, then run scheduled or batch evaluations, preferably on separate capacity from online inference. Use task-specific metrics and review failures. |
+| How can a large vector system scale? | Consider database replicas and horizontal/multi-region design; quantization may reduce vector storage needs. Validate the impact on recall, latency, and consistency for the chosen database. |
+| Should a changing tender/evaluation corpus use keyword search or semantic retrieval? | Exact keyword search is useful when wording is stable; semantic retrieval handles paraphrases better. A hybrid design may fit, and document update frequency affects whether a model-only or retrieval-backed solution is practical. |
+| When is a vectorless or graph-based approach useful for financial documents? | The instructor suggested hierarchy-aware methods when reports have tables of contents, page references, or relationships; without such structure, conventional retrieval may be more suitable. |
+| Can a cloud model gateway route requests? | Paul said Azure AI Foundry and Amazon Bedrock provide gateway/routing features; compare their current capabilities and constraints with specialized gateways before choosing. |
+
+The final open-floor also covered framework/course preferences, upcoming projects, and career planning. Those personal or promotional discussions did not change the technical content of this class and are not reproduced here.
+
+## What's Next
+
+- The next class was scheduled to compare single-stage and dual-stage OCR/layout-detection pipelines.
+- Later sessions were expected to cover graph-based and vectorless document retrieval.
+
+## Key Pointers to Remember
+
+- Visual retrieval can retain page-level evidence that ordinary text extraction may lose.
+- ColPali-style retrieval uses visual page representations and late interaction; it is not simply text RAG with a different embedding model.
+- Keep source IDs and page metadata even when retrieval returns page images.
+- Page-level retrieval may be less precise than span-level retrieval and can require a GPU for both indexing and querying.
+- Benchmark visual and text pipelines on the same representative documents, queries, quality targets, and cost assumptions.
+- Batch evaluation can protect inference capacity, while online safety and validation remain separate design decisions.
+
+## Action Items After Class 35
+
+- [ ] Try visual retrieval on a document where diagrams or tables carry essential information.
+- [ ] Compare returned pages with text-based retrieval and record missed visual evidence.
+- [ ] Estimate GPU, storage, and query-time cost before considering a production deployment.
+- [ ] Preserve page numbers and source identifiers in the retrieval result.
+
+*Notes compiled from the full Class 35 transcript — “05 Dec Introduction to RAG part 1,” Production AI Engineering, Krish Naik Academy.*
+
+[Back to course index](Course_Notes_Index.md)
+
+---
+
+<a id="class-36"></a>
+
+# Class 36: Document Parsing with OCR and Layout Detection
+
+**Date:** 12 December 2026<br>
+**Instructor:** Paul<br>
+**Recording:** [Watch Class 36](https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b1debea0a8643df86be80dd)<br>
+**Duration:** 2 hr 46 min 31 sec (course player; transcript cues continue to 3 hr 9 min 41 sec)<br>
+**Scope:** Single-stage and dual-stage document parsers, OCR versus layout detection, model and hosted-service tradeoffs, and practical tests on text, images, and tables.
+
+## Quick Updates
+
+- This session continued the multimodal/RAG data-parsing module. The next lesson was announced as graph RAG; later sessions were expected to cover vectorless retrieval.
+- Paul shared a Notion resource titled “SINGLE-DUAL-STAGE” and a repository with OCR comparison examples. The notebook/source code was not attached to the transcript itself.
+- The recorded transcript and player duration disagree by roughly 23 minutes; both values are retained above so the discrepancy is visible.
+
+## Session map
+
+```mermaid
+flowchart TD
+  PDF[Document page] --> PRE[Preprocess: rotate, deskew, improve contrast]
+  PRE --> CHOICE{Parsing approach}
+  CHOICE -->|Single-stage| ONE[One model predicts layout and reads text]
+  CHOICE -->|Dual-stage| L[Layout detector]
+  L --> BOX[Regions / bounding boxes and labels]
+  BOX --> OCR[OCR or recognizer reads each region]
+  ONE --> STRUCT[Structured text, tables, figures, and page metadata]
+  OCR --> STRUCT
+  STRUCT --> CHUNK[Chunk and attach provenance / modality]
+  CHUNK --> RET[Retrieval index]
+```
+
+The main lesson was to distinguish locating document regions from recognizing their contents. OCR quality cannot repair a layout detector that missed a region or drew the wrong box. Parsing produces structured evidence for later chunking and retrieval; it does not decide what two pieces of information mean in relation to one another.
+
+## Single-stage and dual-stage approaches
+
+- **Single-stage:** one model or pipeline handles layout understanding and text recognition together. It is simpler to configure and can be faster to evaluate, but its output granularity and control depend on that model.
+- **Dual-stage:** a layout detector first identifies regions such as paragraphs, headings, tables, figures, captions, or footers; a separate OCR/recognition model processes those regions. Components can be swapped independently, but the pipeline needs more integration, memory, and tuning.
+
+Paul described the layout output as regions with boxes and labels. Coordinate conventions vary across tools: some use two corners, some use a center plus width and height, and some normalize coordinates. Read the selected model’s schema instead of assuming a universal `x1, y1, x2, y2` ordering.
+
+The class compared hosted products—including Mistral and cloud document services—with open models and local parsers. The discussed open-source ecosystem included Docling/Granite-Docling, MinerU, PaddleOCR/PP-DocLayout, Surya, Chandra, Indra, OCRia, and other model families. The list reflected the class discussion and the instructor’s testing, not an exhaustive or current ranking.
+
+## What the demonstrations showed
+
+Paul compared outputs from sample research-paper pages containing prose, tables, figures, captions, and complex layouts. He emphasized that model results can differ substantially by page type:
+
+- A lightweight OCRia Nano-style pipeline extracted ordinary text and some table structure from the sample, but missed image content and struggled with more complex pages.
+- Indra’s lightweight demo handled text and section-like blocks reasonably in the pages shown, but did not reliably capture image content.
+- A smaller Granite-Docling model took longer in the demonstrated environment but handled text, a table, and some image/caption structure more completely in that sample.
+- MinerU and combinations such as PP-DocLayout plus a separate OCR model were presented as stronger options for complex layouts, with higher compute and operating requirements.
+- Hosted products could return richer structured output, including headings, tables, figures, and image descriptions. Such quality and pricing are vendor- and version-dependent.
+
+These were visual spot checks on one research paper, not a controlled benchmark. The instructor explicitly invited students to test the same systems on harder and lower-quality documents. Do not treat the one-document comparison, model sizes, download counts, or live performance observations as general rankings.
+
+## Model choice and operating cost
+
+Start with the documents and constraints: language, scan quality, skew/orientation, tables, figures, required structure, latency, volume, data sensitivity, and where the workload must run. A small model may be sufficient for clean prose and ordinary tables; complex or image-heavy pages may justify a larger parser. Measure total cost at the expected volume, including hosted API fees or self-hosted GPU capacity, storage, scaling, maintenance, and retries.
+
+The class discussed managed services such as AWS Textract, Azure Document Intelligence, and Google document/vision APIs alongside open-source parsers. Hosted services reduce model-serving work but create vendor, data-handling, quota, and per-page-cost considerations. Self-hosting can reduce variable API costs at sustained volume, but transfers deployment, hardware, reliability, scaling, and security operations to the team.
+
+For OCR/layout evaluation, retain page IDs and region labels; sample ordinary pages and failure-prone pages separately. Compare whether text is present, whether it is associated with the correct region, and whether tables/figures preserve the relationships needed downstream. A bounding box that misses a paragraph or splits a table can cause retrieval errors even when the OCR model itself reads every detected word correctly.
+
+The instructor demonstrated local/web apps and a Docker-served OCR endpoint. A temporary tunnel such as ngrok can help expose a development server for a demo, but it is not a production security design. Never put API keys or tunnel tokens in a public notebook or repository; use a secrets manager and restricted network access for deployed services.
+
+## From parsing to RAG data
+
+The class treated OCR and layout extraction as an ingestion stage. After parsing, an application still needs to choose chunk boundaries, preserve page and source metadata, label modality where relevant, and decide how to connect related sections or references. Parsing does not itself create semantic context or resolve “see page 12” references; those require application logic, graph relationships, or another retrieval design.
+
+For mixed documents, a structured representation can label text, table, figure, image, and caption regions separately. That lets downstream retrieval route or render the correct evidence, but the schema should preserve order and provenance. If cross-page relationships matter, explicitly represent them instead of expecting OCR to infer them.
+
+## Live Q&A Highlights
+
+| Question / topic | Key answer and follow-up |
+|---|---|
+| What is the difference between OCR, a VLM, and vLLM? | OCR recognizes text; a vision-language model can interpret images and text; vLLM is a model-serving framework. They address different parts of a system. |
+| If layout detection fails, should a stronger OCR model fix it? | No. Recognition operates on the supplied regions; improve or replace the detector and preprocessing first, then assess OCR separately. |
+| Which layout detectors were used in the examples? | The instructor named PP-DocLayout and EuroDoc-style layout models, and noted that MinerU uses its own YOLO-based layout component. Confirm the current implementation and model card before adopting a specific pairing. |
+| Can an OCR parser extract contract fields and infer which dates or dividends are related? | Parsing should preserve text and layout; it does not create semantic relationships. Add domain-specific extraction/validation logic or a later model step, and validate it against the contracts. |
+| How many metadata fields should be stored, and can an LLM create an ontology for each chunk? | There is no fixed field count; derive fields from the retrieval/use case. LLM extraction can work, but calling it for every chunk can be expensive; consider entity models, document-level extraction, and a measured scope. |
+| For a large Confluence corpus, should data be embedded or fetched through MCP/API on demand? | If many users can ask across the full corpus, indexed retrieval may fit; if access is narrow, direct access plus a strong metadata hierarchy can avoid indexing every page. Account for authorization boundaries, API quotas, freshness, and concurrency. |
+| How should sensitive content be detected? | Define the organization’s data classes and policies first, then use applicable guardrails or custom rules. The discussion did not establish that any one guardrail product detects all sensitive material. |
+| Are ontologies part of agent frameworks? | The instructor placed ontology work in the graph/knowledge-graph discussion and described it as separate from agents. The graph module was scheduled for a later session. |
+
+## What's Next
+
+- The next class was announced as graph RAG and environment setup.
+- Graph hierarchies, ontologies, and vectorless approaches were planned for later lessons.
+
+## Key Pointers to Remember
+
+- Layout detection finds and labels regions; OCR recognizes text inside them.
+- In a dual-stage parser, errors in the first stage can cascade into the second.
+- Coordinate formats and output schemas differ by model; inspect each model’s documentation.
+- A few visually inspected pages are not a benchmark; test representative documents and known hard cases.
+- Parsing extracts structure. Relationship inference, metadata design, chunking, and retrieval remain application responsibilities.
+- Choose hosted versus self-hosted processing with volume, sensitivity, latency, and operations cost in view.
+
+## Action Items After Class 36
+
+- [ ] Compare at least two parser pipelines on the same clean, complex, and low-quality pages.
+- [ ] Record text accuracy, region coverage, table/figure handling, latency, and cost separately.
+- [ ] Preserve source/page IDs and region labels through chunking and retrieval.
+- [ ] Define authorization and freshness requirements before selecting embeddings or direct API/MCP retrieval.
+
+## Further Reading
+
+- [Docling documentation](https://docling-project.github.io/docling/)
+- [MinerU documentation](https://opendatalab.github.io/MinerU/)
+- [PaddleOCR documentation](https://paddlepaddle.github.io/PaddleOCR/)
+- [IBM Granite-Docling model card](https://huggingface.co/ibm-granite/granite-docling-258M)
+- [Amazon Textract documentation](https://docs.aws.amazon.com/textract/)
+- [Azure AI Document Intelligence documentation](https://learn.microsoft.com/azure/ai-services/document-intelligence/)
+
+*Notes compiled from the full Class 36 transcript and the linked “SINGLE-DUAL-STAGE” course resource — “12 Dec Introduction to RAG part 3,” Production AI Engineering, Krish Naik Academy.*
+
+[Back to course index](Course_Notes_Index.md)
+
+---
+
+<a id="class-38"></a>
+
+# Class 38: GraphRAG, Ontologies, and Knowledge Graph Construction
+
+**Date:** 13 December 2026  
+**Instructor:** Krish Naik  
+**Recording:** [Watch Class 38](https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b1f475e165d4790c0b39300)  
+**Duration:** 2 hr 58 min 21 sec  
+**Scope:** Microsoft GraphRAG’s indexing and query flow; graph entities, relationships, and communities; ontology design; entity extraction and deduplication; and a Neo4j-backed implementation walkthrough.
+
+## Quick Updates
+
+- The session set up a Neo4j Aura instance for the live walkthrough; local and Docker installations were also mentioned.
+- The instructor used an attention research paper as a sample dataset and showed a LangChain graph extraction workflow. He planned to continue with additional notebooks and ontology work in a later session.
+- The course’s linked Notion page is titled “SINGLE DUAL STAGE.” It was not accessible during note preparation, so this note records the transcript and official public documentation without claiming to reproduce the instructor’s notebook code.
+
+## Session map
+
+```mermaid
+flowchart TD
+  A[Source documents] --> B[Parse and chunk]
+  B --> C[Extract entities, relationships, and claims]
+  C --> D[Normalize and resolve duplicate entities]
+  D --> E[Build knowledge graph]
+  E --> F[Detect graph communities]
+  F --> G[Summarize communities]
+  H[User question] --> I[Select relevant graph evidence]
+  G --> I
+  I --> J[Local or global answer]
+  J --> K[Answer with source references]
+```
+
+The class moved from the original GraphRAG paper to schema design and a practical Neo4j workflow. Treat the diagram as the conceptual path discussed in class. Current Microsoft GraphRAG documentation describes a configurable index that extracts entities, relationships, and claims, detects communities, builds multi-level summaries, and embeds text; its query layer includes global, local, DRIFT, and basic search modes. A graph can therefore complement vector retrieval; it does not require removing vector search. [Microsoft GraphRAG overview](https://microsoft.github.io/graphrag/), [indexing overview](https://microsoft.github.io/graphrag/index/overview/)
+
+## Why add a graph to RAG?
+
+Vector retrieval is useful for finding passages semantically close to a query. It can be less direct when an answer depends on relationships spread across several documents, or asks for a corpus-wide synthesis such as “What themes recur across this collection?” A graph adds explicit entities and typed relationships that retrieval can traverse, while community summaries support broader, corpus-level questions.
+
+The lecture contrasted these query shapes:
+
+- **Local questions** focus on a particular entity or a small connected region: for example, who authored a model, which institution they worked at, and what dataset evaluated it.
+- **Global questions** ask for patterns across many communities: for example, the main themes across a large collection.
+
+These are different retrieval tasks, not a universal rule that graph search always outperforms vector search. Baseline vector RAG remains useful for direct passage lookup; GraphRAG adds indexing and query-time work, including LLM-based extraction and summarization. Compare both against representative questions and the cost, latency, and quality targets of the application. Microsoft’s docs describe basic search alongside local and global modes, and frame graph summaries as useful for questions needing corpus-wide synthesis.
+
+### GraphRAG’s index and query stages
+
+During indexing, source documents are split into text units. The pipeline extracts entities, relationships, and claims; creates a graph index; clusters the graph hierarchically with Leiden community detection; and summarizes communities from lower to higher levels. The exact extraction and summary workflows are configurable.
+
+At query time, the class explained a **map-and-reduce** pattern for global questions: the query is considered against community summaries, relevant communities produce partial responses, and those responses are combined into a final answer. Local search instead focuses on specific entities and their connected evidence. Preserve links from extracted graph facts back to source chunks or documents so generated answers can be checked against original material.
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant Q as Query layer
+  participant C as Graph communities
+  participant L as LLM
+  U->>Q: Ask a corpus-wide question
+  Q->>C: Select relevant community summaries
+  par Community responses
+    C->>L: Summary + question
+    L-->>Q: Partial answer A
+  and
+    C->>L: Summary + question
+    L-->>Q: Partial answer B
+  end
+  Q->>L: Combine supported partial answers
+  L-->>U: Global answer with evidence
+```
+
+The original Microsoft paper presents a research design and reported results on its evaluated data; do not treat those benchmark claims as a guarantee for another corpus. Parsing quality, chunk boundaries, entity resolution, graph coverage, prompts, and source structure all affect the resulting graph. See [the original GraphRAG paper](https://arxiv.org/abs/2404.16130) and the [current project documentation](https://microsoft.github.io/graphrag/).
+
+## Entities, edges, claims, and communities
+
+A **node** represents an entity such as a person, organization, model, paper, location, or dataset. A **relationship** (edge) names a connection between nodes, such as `AUTHORED`, `WORKS_AT`, `EVALUATED_ON`, or `HAS_SKILL`. The instructor’s example linked a person to an engineering role, employer, skills, and the employer’s location.
+
+Graph extraction from chunks often yields repeated mentions: “Microsoft,” “Microsoft Corporation,” and “Microsoft company” may refer to the same organization. Keep canonical entity identity separate from the surface forms found in text. Store provenance such as the source chunk and document so a reviewer can trace each graph fact to evidence. The paper also discusses claims—short factual statements extracted from text—and associates them with the graph rather than treating them as unqualified truth.
+
+A **community** is a cluster of connected graph elements detected by a graph algorithm. In the paper’s pipeline, Leiden is applied to the graph; it is not ordinary k-means over raw text vectors. The hierarchy supports summaries at different levels, from leaf communities to broader groups. Querying and summarizing all communities can be expensive, so the retrieval strategy should select and bound work based on the question and system budget.
+
+The lecture simplified local/global search as one community versus multiple communities. That is a helpful mental model, but actual framework behavior depends on the query mode and implementation. See [GraphRAG query modes](https://microsoft.github.io/graphrag/query/overview/) for current mode descriptions.
+
+## Ontologies make graph extraction more consistent
+
+An ontology is a domain schema that describes the kinds of entities, relationships, properties, and constraints expected in a graph. The instructor emphasized that this work depends on understanding the source data and often benefits from domain experts. It is iterative: an initial schema will miss edge cases and should be refined as new documents arrive.
+
+For an employee domain, an initial schema might define classes such as `Person`, `Employee`, `Engineer`, `Organization`, `Skill`, and `Location`; relationships such as `WORKS_AT`, `HAS_SKILL`, and `LOCATED_IN`; and properties such as a person’s name or an organization’s name. A hierarchy can express that a machine-learning engineer is an engineer, an engineer is an employee, and an employee is a person. Keep relationship direction and meaning explicit. For example, “the organization’s office is in Redmond” does not prove that its employee lives there.
+
+The ontology belongs at two points in a reliable pipeline:
+
+1. **During extraction:** constrain the extraction prompt or model so entity labels and relationship types follow the schema.
+2. **During graph construction:** validate, normalize, and store extracted objects against the same schema.
+
+Adding constraints only after extraction can leave inconsistent entity labels and relationships embedded in the generated graph. A useful starting approach from the Q&A was to try a small, representative subset, compare several candidate schemas, identify recurring rules, and then validate the schema on a different subset. This is a design workflow, not a promise that a few sample documents are sufficient for enterprise coverage.
+
+The instructor distinguished the schema from the knowledge graph itself: the ontology describes permitted concepts and connections; the graph contains specific entities and facts extracted from data. The original GraphRAG paper does not require this ontology layer, so adding one changes the extraction and validation workflow. For production, document schema versions and decide how new or revised classes, edges, and source facts are migrated.
+
+## Extraction, normalization, and duplicate resolution
+
+The live walkthrough used a research paper and described a chunk-to-graph flow:
+
+1. Load the source files and split them into chunks; the demo used a recursive character splitter with a 512-character setting.
+2. Send chunks to a graph extraction component with allowed node types, relationship types, and properties.
+3. Inspect the extracted node and edge objects before writing them to Neo4j.
+4. Resolve duplicate and inconsistent entities. The instructor described string normalization, then embedding similarity for likely aliases, followed by updating graph objects to use a canonical name.
+5. Write graph documents to Neo4j and inspect the stored schema, nodes, relationships, and source chunks.
+6. Query the graph with Cypher directly or use a natural-language-to-graph-query chain, while inspecting generated queries and their returned evidence.
+
+The class discussed a `GraphDocument`-style object and a LangChain graph transformer, but the associated notebook was not accessible for this review. No notebook code is reproduced here. Before using the demo’s component names, strictness settings, imports, or version-specific API, check the [current LangChain documentation](https://python.langchain.com/docs/) and the installed package version. The instructor’s live run also encountered connection/import setup issues and examined extraction results for duplicated or overly broad relations, reinforcing the need to inspect the graph before treating it as complete.
+
+String normalization can collapse simple spelling or casing variants, but it cannot safely resolve all aliases. Similarity-based matching can also merge distinct entities if the threshold or context is poor. Keep an auditable alias-to-canonical mapping, preserve source evidence, and review ambiguous merges. Evaluate extraction precision and recall on a labeled sample before scaling the pipeline.
+
+The session mentioned lightweight NER and relation-extraction models as alternatives to calling an LLM for every chunk, and using an LLM-based extraction tool as another stage. These were instructor recommendations, not comparative results from a controlled benchmark. Test candidate extractors against your document types and ontology before selecting one.
+
+## Neo4j, Aura, and Cypher
+
+For the demo, the instructor created a Neo4j Aura instance, copied its instance-specific URI and credentials into a local environment file, and connected from the notebook. Credentials are unique to each instance and should be kept private; do not commit a populated `.env` file. Neo4j’s current guidance lists the Aura connection URI, username, and password as connection details and explains that `neo4j+s://` uses encrypted Bolt connectivity. [Aura connection guide](https://neo4j.com/docs/aura/getting-started/connect-instance/)
+
+Neo4j’s graph query language is **Cypher**, not SQL or GraphQL. Cypher matches nodes and relationship patterns and can create, update, and retrieve graph data. The instructor demonstrated direct Cypher queries for checking node counts, relationship types, entity links, and connected neighborhoods, then showed a graph QA chain that can translate a natural-language question into a graph query. Inspect generated Cypher and enforce query permissions and result limits when this is exposed to users. [Cypher manual](https://neo4j.com/docs/cypher-manual/current/introduction/)
+
+The class also distinguished vector metadata filters from graph properties. The terminology differs by database and API; in a property graph, nodes and relationships can carry properties used in filtering. A hybrid system may combine vector retrieval, property filters, graph traversal, or all three. Neo4j supports both graph queries and vector indexes, so choosing a graph store does not mean semantic vector search is impossible.
+
+## Graph quality and maintenance
+
+The notebook walkthrough inspected extracted nodes, relationships, isolated nodes, degree counts, and duplicate rates. The instructor used an average degree around three as a rough heuristic for the sample, but there is no universal “minimum graph degree” that makes a graph good. A graph can be dense and still encode poor or unsupported relations. Evaluate quality using domain-specific checks: entity resolution, relation correctness, provenance coverage, disconnected components, query answerability, and downstream task performance.
+
+For changing corpora, the class discussed removing or pruning outdated graph facts, adding updated nodes and edges, and maintaining ontology versions. A safe update strategy needs source-to-fact provenance and a clear way to distinguish an obsolete fact from a newer conflicting fact. Deleting a node without checking shared relationships can remove valid evidence for other documents. The instructor recommended thinking about local graph regions during updates, but the correct scope depends on how entities and sources are connected.
+
+The instructor also mentioned Graphiti as a project for incrementally updating a graph with new information. Treat that as a tool to evaluate for time-varying data, not a generic replacement for database migration, conflict handling, or data governance. See the [Graphiti project](https://github.com/getzep/graphiti).
+
+## What's Next
+
+The instructor planned to continue the Neo4j/LlamaIndex notebooks and spend more time on ontology construction, including how candidate schemas can be inferred and refined from document subsets. He also mentioned upcoming coverage of GraphRAG, adaptive RAG, and corrective RAG (CRAG), with vectorless approaches treated as a separate topic.
+
+## Live Q&A Highlights
+
+| Question / topic | Key answer and follow-up |
+|---|---|
+| How should a team begin designing an ontology? | Start with the existing/default schema as a baseline, test it on representative subsets, compare candidate schemas, and inspect recurring rules. The instructor advised an iterative process; one pass over a small sample is not a final schema. |
+| How should the graph and ontology change as new data arrives? | The discussion covered pruning stale facts, adding graph updates, and versioning the ontology. Preserve provenance and review the impact of a change across connected entities; the session did not settle a complete migration strategy. |
+| How are graph communities defined? | Communities are detected from graph structure and discussed as topic-like clusters. The instructor said the grouping should reflect themes in the corpus; no universal cluster size or threshold was offered. |
+| How can I understand a large open-source repository efficiently? | Start from a concrete use case, then inspect the relevant implementation and documentation, rather than trying to read every file linearly. The instructor suggested using a coding assistant with documentation access as a way to explore. |
+| Is AirLLM suitable for local analysis? | The instructor said it could be tried for local stock-analysis experiments and expressed a personal preference for another project. This was experience-based guidance, not a measured comparison or production recommendation. |
+| Are graph filters the same as vector metadata filters? | Graph databases commonly expose node and relationship properties for filtering; vector APIs often call analogous constraints metadata filters. The underlying property data can be similar even though the terminology and query path differ. |
+| Can new web-search results update the graph in real time? | The instructor described classifying whether new information belongs in a persistent graph before adding it. A changing graph still needs provenance, conflict handling, and an explicit retention/update policy. |
+| Does the session’s LangChain workflow include a complete ontology? | No. The instructor said the notebook demonstrated basic graph extraction constraints; richer ontology design required separate analysis and was deferred. |
+| How large should chunks be for legal or citation-sensitive documents? | The instructor recommended retaining a path back to the original source and suggested larger chunks for some cases. Chunk size remains task-dependent; measure citation accuracy, retrieval quality, and latency on the target documents. |
+
+## Key Pointers to Remember
+
+- GraphRAG is useful to evaluate when questions require connecting facts across documents or summarizing themes across a corpus.
+- Graph communities are formed by graph community detection; they are not simply vector clusters.
+- An ontology constrains extraction and graph construction; it is distinct from the instance graph.
+- Entity deduplication needs context and provenance; string or embedding similarity alone can merge different entities.
+- Keep source references on extracted facts so graph answers can be verified against original documents.
+- Cypher is Neo4j’s graph query language; it is distinct from SQL and GraphQL.
+- Treat the class’s graph-degree suggestion as a sample heuristic, not a universal quality threshold.
+
+## Action Items After Class 38
+
+- [ ] Sketch an ontology for a small, representative document set and validate entity types and relationship direction.
+- [ ] Compare a local graph query with a corpus-wide question, preserving source provenance for every answer.
+- [ ] Inspect extracted entities and relationships for duplicate aliases and unsupported edges before scaling ingestion.
+
+---
+
+*Notes compiled from the full Class 38 transcript and official GraphRAG and Neo4j documentation — “13 Dec Introduction to RAG part 4,” Production AI Engineering, Krish Naik Academy.*
 
 [Back to course index](Course_Notes_Index.md)
 

@@ -1,6 +1,6 @@
 # Production AI / LLM Engineering — Quick Revision
 
-Key pointers from all 32 documented classes. Open the linked chapter for explanations, code, diagrams, Q&A, and practice actions.
+Key pointers from all 37 documented classes. Open the linked chapter for explanations, code, diagrams, Q&A, and practice actions.
 
 [Course index](Course_Notes_Index.md)
 
@@ -738,5 +738,73 @@ Key pointers from all 32 documented classes. Open the linked chapter for explana
 - Faithfulness, response relevancy, context precision/recall, entity recall, and noise sensitivity measure different behaviors.
 - LLM-as-judge scores are evaluator-dependent; pin versions, calibrate, and inspect examples.
 - Reranking trades extra cost/latency for potentially better ordering. Measure the tradeoff on representative data.
+
+---
+
+## Class 33: Query Transformation and Text-to-SQL Foundations
+
+[Full class notes](Class_33_Query_Transformation_and_Text_to_SQL_Notes.md)
+
+- Transform a query to address a measured retrieval problem; keep the original question for grounding.
+- Multi-query retrieval seeks alternate phrasings of the same need; decomposition retrieves evidence for distinct needs.
+- Routes and metadata filters depend on accurate source inventories and metadata.
+- Hypothetical answers are retrieval hints, not authoritative facts.
+- Put the SQL parser guard inside the executor, and enforce read-only access at the database role.
+- Review only the relevant table schemas and keep tool retries bounded.
+- Instrument the flow, but redact credentials and sensitive result data from traces.
+
+---
+
+## Class 34: Text-to-SQL Production Controls and LlamaIndex
+
+[Full class notes](Class_34_Text_to_SQL_Production_and_LlamaIndex_Notes.md)
+
+- Use persistent checkpoint storage and a stable thread ID when human approval must survive a restart.
+- Define the approval policy around risk; provide reviewers with the question, SQL, affected tables, and useful cost context.
+- Compare executed results with gold results rather than comparing SQL strings.
+- Design result normalization to preserve the semantics that matter, including duplicates, ordering, nulls, and numeric precision.
+- Retrieve relevant table schemas instead of sending an entire large schema to the model.
+- Schema retrieval is not SQL authorization; enforce read-only access through the database role.
+- Entity grounding addresses vocabulary mismatches with selected column values, but value indexing can create privacy and cardinality risks.
+
+---
+
+## Class 35: Multimodal RAG with ColPali and Visual Document Retrieval
+
+[Full class notes](Class_35_Multimodal_RAG_ColPali_Visual_Retrieval_Notes.md)
+
+- Visual retrieval can retain page-level evidence that ordinary text extraction may lose.
+- ColPali-style retrieval uses visual page representations and late interaction; it is not simply text RAG with a different embedding model.
+- Keep source IDs and page metadata even when retrieval returns page images.
+- Page-level retrieval may be less precise than span-level retrieval and can require a GPU for both indexing and querying.
+- Benchmark visual and text pipelines on the same representative documents, queries, quality targets, and cost assumptions.
+- Batch evaluation can protect inference capacity, while online safety and validation remain separate design decisions.
+
+---
+
+## Class 36: Document Parsing with OCR and Layout Detection
+
+[Full class notes](Class_36_Document_Parsing_OCR_Layout_Detection_Notes.md)
+
+- Layout detection finds and labels regions; OCR recognizes text inside them.
+- In a dual-stage parser, errors in the first stage can cascade into the second.
+- Coordinate formats and output schemas differ by model; inspect each model’s documentation.
+- A few visually inspected pages are not a benchmark; test representative documents and known hard cases.
+- Parsing extracts structure. Relationship inference, metadata design, chunking, and retrieval remain application responsibilities.
+- Choose hosted versus self-hosted processing with volume, sensitivity, latency, and operations cost in view.
+
+---
+
+## Class 38: GraphRAG, Ontologies, and Knowledge Graph Construction
+
+[Full class notes](Class_38_GraphRAG_and_Ontology_Notes.md)
+
+- GraphRAG is useful to evaluate when questions require connecting facts across documents or summarizing themes across a corpus.
+- Graph communities are formed by graph community detection; they are not simply vector clusters.
+- An ontology constrains extraction and graph construction; it is distinct from the instance graph.
+- Entity deduplication needs context and provenance; string or embedding similarity alone can merge different entities.
+- Keep source references on extracted facts so graph answers can be verified against original documents.
+- Cypher is Neo4j’s graph query language; it is distinct from SQL and GraphQL.
+- Treat the class’s graph-degree suggestion as a sample heuristic, not a universal quality threshold.
 
 ---

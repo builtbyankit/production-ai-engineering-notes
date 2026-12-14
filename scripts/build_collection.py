@@ -13,8 +13,8 @@ def build_collection(root=None):
     course = json.loads(manifest_path.read_text())
     classes = course['classes']
     numbers = [c['number'] for c in classes]
-    if numbers != list(range(1, len(classes) + 1)):
-        raise ValueError('Class numbers must be consecutive and ordered')
+    if numbers != sorted(set(numbers)):
+        raise ValueError('Documented class numbers must be unique and chronological')
     if len({c['recording'] for c in classes}) != len(classes):
         raise ValueError('Duplicate recording identity')
     if [c['date'] for c in classes] != sorted(c['date'] for c in classes):
@@ -78,6 +78,14 @@ def build_collection(root=None):
     for c in classes:
         date = datetime.strptime(c['date'], '%Y%m%d').strftime('%-d %b %Y')
         index.append(f"| {c['number']:02} | {date} | [{c['title']}]({c['file']}) | {c['duration']} |")
+    pending = course.get('pending_recordings', [])
+    if pending:
+        index += ['', '## Recordings awaiting transcripts', '',
+                  'These recordings are available in the course, but no transcript resource is currently attached. Notes will be added after the source material is available.', '',
+                  '| Class | Session | Recording |', '|---|---|---|']
+        for item in pending:
+            date = datetime.strptime(item['date'], '%Y%m%d').strftime('%-d %b %Y')
+            index.append(f"| {item['number']:02} | {date} · {item['title']} | [Watch recording]({item['recording']}) |")
     index += ['', appendix.strip(), ''] if appendix else ['', '## Reading options', '', '- [Quick revision](Course_Quick_Revision.md)', '- [Combined book](Production_AI_Engineering_Complete_Notes.md)', '- [All notes in a ZIP](Production_AI_Engineering_Notes.zip)', '']
     index_path.write_text('\n'.join(index))
 
@@ -109,7 +117,8 @@ def build_collection(root=None):
             raise ValueError('Archive integrity check failed')
 
     readme = root / 'README.md'
-    summary = f'Study notes for the {count} released Krish Naik Academy classes from {first} to {last}, covering approximately {hours} hours, {qa_total} Q&A entries, and {diagram_total} diagrams.'
+    pending_summary = f" {len(pending)} additional recordings are listed as awaiting transcripts." if pending else ''
+    summary = f'Study notes for {count} Krish Naik Academy classes with reviewable transcripts, from {first} to {last}, covering approximately {hours} hours, {qa_total} Q&A entries, and {diagram_total} diagrams.{pending_summary}'
     readme.write_text(re.sub(r'^Study notes for the .+$', summary, readme.read_text(), flags=re.M))
     return {'classes': count, 'qa': qa_total, 'diagrams': diagram_total, 'hours': hours, 'minutes': minutes, 'archive_files': len(archive_files)}
 

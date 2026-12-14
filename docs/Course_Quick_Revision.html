@@ -6,14 +6,14 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Notes for 32 released Krish Naik Academy classes, with code, diagrams, Q&A, and quick revision.">
+        <meta name="description" content="Notes for 37 released Krish Naik Academy classes, with code, diagrams, Q&A, and quick revision.">
       
       
       
         <link rel="canonical" href="https://builtbyankit.github.io/production-ai-engineering-notes/Course_Quick_Revision.html">
       
       
-        <link rel="prev" href="Class_32_LlamaIndex_Reranking_and_RAG_Evaluation_Notes.html">
+        <link rel="prev" href="Class_38_GraphRAG_and_Ontology_Notes.html">
       
       
         <link rel="next" href="downloads.html">
@@ -1817,6 +1817,146 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_33_Query_Transformation_and_Text_to_SQL_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    33 · Query transformation and Text-to-SQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_34_Text_to_SQL_Production_and_LlamaIndex_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    34 · Text-to-SQL production and LlamaIndex
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_35_Multimodal_RAG_ColPali_Visual_Retrieval_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    35 · ColPali visual retrieval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_36_Document_Parsing_OCR_Layout_Detection_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    36 · Document parsing and OCR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_38_GraphRAG_and_Ontology_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    38 · GraphRAG and ontologies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2242,6 +2382,61 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#class-33-query-transformation-and-text-to-sql-foundations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Class 33: Query Transformation and Text-to-SQL Foundations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#class-34-text-to-sql-production-controls-and-llamaindex" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Class 34: Text-to-SQL Production Controls and LlamaIndex
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#class-35-multimodal-rag-with-colpali-and-visual-document-retrieval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Class 35: Multimodal RAG with ColPali and Visual Document Retrieval
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#class-36-document-parsing-with-ocr-and-layout-detection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Class 36: Document Parsing with OCR and Layout Detection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#class-38-graphrag-ontologies-and-knowledge-graph-construction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Class 38: GraphRAG, Ontologies, and Knowledge Graph Construction
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2655,6 +2850,61 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#class-33-query-transformation-and-text-to-sql-foundations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Class 33: Query Transformation and Text-to-SQL Foundations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#class-34-text-to-sql-production-controls-and-llamaindex" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Class 34: Text-to-SQL Production Controls and LlamaIndex
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#class-35-multimodal-rag-with-colpali-and-visual-document-retrieval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Class 35: Multimodal RAG with ColPali and Visual Document Retrieval
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#class-36-document-parsing-with-ocr-and-layout-detection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Class 36: Document Parsing with OCR and Layout Detection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#class-38-graphrag-ontologies-and-knowledge-graph-construction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Class 38: GraphRAG, Ontologies, and Knowledge Graph Construction
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2673,7 +2923,7 @@
 
 
 <h1 id="production-ai-llm-engineering-quick-revision">Production AI / LLM Engineering — Quick Revision<a class="headerlink" href="#production-ai-llm-engineering-quick-revision" title="Permanent link">&para;</a></h1>
-<p>Key pointers from all 32 documented classes. Open the linked chapter for explanations, code, diagrams, Q&amp;A, and practice actions.</p>
+<p>Key pointers from all 37 documented classes. Open the linked chapter for explanations, code, diagrams, Q&amp;A, and practice actions.</p>
 <p><a href="index.html">Course index</a></p>
 <h2 id="class-01-induction-and-the-research-to-production-roadmap">Class 01: Induction and the Research-to-Production Roadmap<a class="headerlink" href="#class-01-induction-and-the-research-to-production-roadmap" title="Permanent link">&para;</a></h2>
 <p><a href="Class_01_Induction_and_Course_Roadmap_Notes.html">Full class notes</a></p>
@@ -3348,6 +3598,64 @@
 <li>Reranking trades extra cost/latency for potentially better ordering. Measure the tradeoff on representative data.</li>
 </ul>
 <hr />
+<h2 id="class-33-query-transformation-and-text-to-sql-foundations">Class 33: Query Transformation and Text-to-SQL Foundations<a class="headerlink" href="#class-33-query-transformation-and-text-to-sql-foundations" title="Permanent link">&para;</a></h2>
+<p><a href="Class_33_Query_Transformation_and_Text_to_SQL_Notes.html">Full class notes</a></p>
+<ul>
+<li>Transform a query to address a measured retrieval problem; keep the original question for grounding.</li>
+<li>Multi-query retrieval seeks alternate phrasings of the same need; decomposition retrieves evidence for distinct needs.</li>
+<li>Routes and metadata filters depend on accurate source inventories and metadata.</li>
+<li>Hypothetical answers are retrieval hints, not authoritative facts.</li>
+<li>Put the SQL parser guard inside the executor, and enforce read-only access at the database role.</li>
+<li>Review only the relevant table schemas and keep tool retries bounded.</li>
+<li>Instrument the flow, but redact credentials and sensitive result data from traces.</li>
+</ul>
+<hr />
+<h2 id="class-34-text-to-sql-production-controls-and-llamaindex">Class 34: Text-to-SQL Production Controls and LlamaIndex<a class="headerlink" href="#class-34-text-to-sql-production-controls-and-llamaindex" title="Permanent link">&para;</a></h2>
+<p><a href="Class_34_Text_to_SQL_Production_and_LlamaIndex_Notes.html">Full class notes</a></p>
+<ul>
+<li>Use persistent checkpoint storage and a stable thread ID when human approval must survive a restart.</li>
+<li>Define the approval policy around risk; provide reviewers with the question, SQL, affected tables, and useful cost context.</li>
+<li>Compare executed results with gold results rather than comparing SQL strings.</li>
+<li>Design result normalization to preserve the semantics that matter, including duplicates, ordering, nulls, and numeric precision.</li>
+<li>Retrieve relevant table schemas instead of sending an entire large schema to the model.</li>
+<li>Schema retrieval is not SQL authorization; enforce read-only access through the database role.</li>
+<li>Entity grounding addresses vocabulary mismatches with selected column values, but value indexing can create privacy and cardinality risks.</li>
+</ul>
+<hr />
+<h2 id="class-35-multimodal-rag-with-colpali-and-visual-document-retrieval">Class 35: Multimodal RAG with ColPali and Visual Document Retrieval<a class="headerlink" href="#class-35-multimodal-rag-with-colpali-and-visual-document-retrieval" title="Permanent link">&para;</a></h2>
+<p><a href="Class_35_Multimodal_RAG_ColPali_Visual_Retrieval_Notes.html">Full class notes</a></p>
+<ul>
+<li>Visual retrieval can retain page-level evidence that ordinary text extraction may lose.</li>
+<li>ColPali-style retrieval uses visual page representations and late interaction; it is not simply text RAG with a different embedding model.</li>
+<li>Keep source IDs and page metadata even when retrieval returns page images.</li>
+<li>Page-level retrieval may be less precise than span-level retrieval and can require a GPU for both indexing and querying.</li>
+<li>Benchmark visual and text pipelines on the same representative documents, queries, quality targets, and cost assumptions.</li>
+<li>Batch evaluation can protect inference capacity, while online safety and validation remain separate design decisions.</li>
+</ul>
+<hr />
+<h2 id="class-36-document-parsing-with-ocr-and-layout-detection">Class 36: Document Parsing with OCR and Layout Detection<a class="headerlink" href="#class-36-document-parsing-with-ocr-and-layout-detection" title="Permanent link">&para;</a></h2>
+<p><a href="Class_36_Document_Parsing_OCR_Layout_Detection_Notes.html">Full class notes</a></p>
+<ul>
+<li>Layout detection finds and labels regions; OCR recognizes text inside them.</li>
+<li>In a dual-stage parser, errors in the first stage can cascade into the second.</li>
+<li>Coordinate formats and output schemas differ by model; inspect each model’s documentation.</li>
+<li>A few visually inspected pages are not a benchmark; test representative documents and known hard cases.</li>
+<li>Parsing extracts structure. Relationship inference, metadata design, chunking, and retrieval remain application responsibilities.</li>
+<li>Choose hosted versus self-hosted processing with volume, sensitivity, latency, and operations cost in view.</li>
+</ul>
+<hr />
+<h2 id="class-38-graphrag-ontologies-and-knowledge-graph-construction">Class 38: GraphRAG, Ontologies, and Knowledge Graph Construction<a class="headerlink" href="#class-38-graphrag-ontologies-and-knowledge-graph-construction" title="Permanent link">&para;</a></h2>
+<p><a href="Class_38_GraphRAG_and_Ontology_Notes.html">Full class notes</a></p>
+<ul>
+<li>GraphRAG is useful to evaluate when questions require connecting facts across documents or summarizing themes across a corpus.</li>
+<li>Graph communities are formed by graph community detection; they are not simply vector clusters.</li>
+<li>An ontology constrains extraction and graph construction; it is distinct from the instance graph.</li>
+<li>Entity deduplication needs context and provenance; string or embedding similarity alone can merge different entities.</li>
+<li>Keep source references on extracted facts so graph answers can be verified against original documents.</li>
+<li>Cypher is Neo4j’s graph query language; it is distinct from SQL and GraphQL.</li>
+<li>Treat the class’s graph-degree suggestion as a sample heuristic, not a universal quality threshold.</li>
+</ul>
+<hr />
 
 
 
@@ -3383,7 +3691,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="Class_32_LlamaIndex_Reranking_and_RAG_Evaluation_Notes.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: 32 · Reranking and RAG evaluation">
+          <a href="Class_38_GraphRAG_and_Ontology_Notes.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: 38 · GraphRAG and ontologies">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -3393,7 +3701,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                32 · Reranking and RAG evaluation
+                38 · GraphRAG and ontologies
               </div>
             </div>
           </a>
