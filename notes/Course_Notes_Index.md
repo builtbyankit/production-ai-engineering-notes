@@ -1,9 +1,9 @@
 # Production AI / LLM Engineering — Course Notes
 
 **Provider:** Krish Naik Academy
-**Released classes documented:** 37 · 19 July 2026–13 December 2026
-**Recording lengths:** approximately 124 hours 35 minutes
-**Collection:** 1214 live Q&A entries · 113 diagrams
+**Released classes documented:** 38 · 19 July 2026–19 December 2026
+**Recording lengths:** approximately 127 hours 18 minutes
+**Collection:** 1220 live Q&A entries · 114 diagrams
 
 [Course dashboard](https://learn.krishnaikacademy.com/web/courses/details/6a16f8935e281281cd6b1128) · [Instructor resource hub](https://krishnaikacademy.notion.site/Production-AI-Engineering-3a8eba9593d080d7b876e8ced7d541f1)
 
@@ -52,6 +52,7 @@ This collection covers the available recordings documented through the latest se
 | 35 | 5 Dec 2026 | [Multimodal RAG with ColPali and Visual Document Retrieval](Class_35_Multimodal_RAG_ColPali_Visual_Retrieval_Notes.md) | 2hr 18min 35s |
 | 36 | 12 Dec 2026 | [Document Parsing with OCR and Layout Detection](Class_36_Document_Parsing_OCR_Layout_Detection_Notes.md) | 2hr 46min 31s |
 | 38 | 13 Dec 2026 | [GraphRAG, Ontologies, and Knowledge Graph Construction](Class_38_GraphRAG_and_Ontology_Notes.md) | 2hr 58min 21s |
+| 40 | 19 Dec 2026 | [Advanced GraphRAG and Hybrid Retrieval](Class_40_Advanced_GraphRAG_Hybrid_Retrieval_Notes.md) | 2hr 43min 42s |
 
 ## Recordings awaiting transcripts
 
@@ -61,10 +62,11 @@ These recordings are available in the course, but no transcript resource is curr
 |---|---|---|
 | 37 | 12 Dec 2026 · Introduction to RAG Part 3 Doubt Session | [Watch recording](https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b1e45c40a8643df86d88259) |
 | 39 | 13 Dec 2026 · Introduction to RAG Part 4 Doubt Session | [Watch recording](https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b1f477a5546cda857793f45) |
+| 41 | 19 Dec 2026 · Advanced RAG Doubt Session | [Watch recording](https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b27204c14b10220634a4e3f) |
 
 ## Preparation resources
 
-The three prerequisite entries in the dashboard are external preparation resources. Their links are kept here alongside the 37 live-class notes.
+The three prerequisite entries in the dashboard are external preparation resources. Their links are kept here alongside the 38 live-class notes.
 
 - [Python prerequisites playlist](https://www.youtube.com/watch?v=bPrmA1SEN2k&list=PLZoTAELRMXVNUL99R4bDlVYsncUNvwUBB)
 - [Complete Machine Learning NLP One Shot](https://www.youtube.com/watch?v=ENLEjGozrio)

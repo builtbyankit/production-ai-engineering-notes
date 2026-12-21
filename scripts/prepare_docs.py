@@ -33,7 +33,7 @@ shutil.copytree(ROOT / 'mkdocs_assets', DOCS, dirs_exist_ok=True)
 lines = [
     '# Production AI Engineering — Class Notes',
     '',
-    f'Notes for **{count} released classes** in the Krish Naik Academy course, covering approximately **{hours} hours** of teaching from **{first_date} to {last_date}**.',
+    f'Notes for **{count} recorded class sessions with reviewable transcripts** in the Krish Naik Academy course, covering approximately **{hours} hours** of teaching from **{first_date} to {last_date}**.',
     '',
     f'Each chapter includes explanations in teaching order, supplied code excerpts, lecture diagrams, live Q&A, key pointers, and a practice checklist. The collection contains **{qa} Q&A entries** and **{diagrams} diagrams**.',
     '',

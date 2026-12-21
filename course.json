@@ -443,6 +443,19 @@
       "words": 2634,
       "qa": 9,
       "diagrams": 2
+    },
+    {
+      "number": 40,
+      "title": "Advanced GraphRAG and Hybrid Retrieval",
+      "date": "20261219",
+      "duration": "2hr 43min 42s",
+      "recording": "https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b27202fe12047244114f9e2",
+      "file": "Class_40_Advanced_GraphRAG_Hybrid_Retrieval_Notes.md",
+      "nav_section": "RAG and agents",
+      "nav_title": "40 · Advanced GraphRAG and hybrid retrieval",
+      "words": 1489,
+      "qa": 6,
+      "diagrams": 1
     }
   ],
   "pending_recordings": [
@@ -461,6 +474,15 @@
       "date": "20261213",
       "duration": "15min 59s",
       "recording": "https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b1f477a5546cda857793f45",
+      "status": "transcript unavailable",
+      "blocker": "The course lesson has no transcript resource."
+    },
+    {
+      "number": 41,
+      "title": "Advanced RAG Doubt Session",
+      "date": "20261219",
+      "duration": "10min 23s",
+      "recording": "https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b27204c14b10220634a4e3f",
       "status": "transcript unavailable",
       "blocker": "The course lesson has no transcript resource."
     }

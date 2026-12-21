@@ -32,7 +32,7 @@ def on_config(config, **kwargs):
         label = item.get('nav_title', f"{item['number']:02} · {item['title']}")
         group.append({label: item['file']})
         listed.add(item['file'])
-    config['site_description'] = f"Notes for {len(course['classes'])} released Krish Naik Academy classes, with code, diagrams, Q&A, and quick revision."
+    config['site_description'] = f"Notes for {len(course['classes'])} Krish Naik Academy recordings with reviewable transcripts, with code, diagrams, Q&A, and quick revision."
     return config
 
 

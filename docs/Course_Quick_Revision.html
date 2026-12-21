@@ -6,14 +6,14 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Notes for 37 released Krish Naik Academy classes, with code, diagrams, Q&A, and quick revision.">
+        <meta name="description" content="Notes for 38 Krish Naik Academy recordings with reviewable transcripts, with code, diagrams, Q&A, and quick revision.">
       
       
       
         <link rel="canonical" href="https://builtbyankit.github.io/production-ai-engineering-notes/Course_Quick_Revision.html">
       
       
-        <link rel="prev" href="Class_38_GraphRAG_and_Ontology_Notes.html">
+        <link rel="prev" href="Class_40_Advanced_GraphRAG_Hybrid_Retrieval_Notes.html">
       
       
         <link rel="next" href="downloads.html">
@@ -1957,6 +1957,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_40_Advanced_GraphRAG_Hybrid_Retrieval_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    40 · Advanced GraphRAG and hybrid retrieval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2437,6 +2465,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#class-40-advanced-graphrag-and-hybrid-retrieval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Class 40: Advanced GraphRAG and Hybrid Retrieval
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2905,6 +2944,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#class-40-advanced-graphrag-and-hybrid-retrieval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Class 40: Advanced GraphRAG and Hybrid Retrieval
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2923,7 +2973,7 @@
 
 
 <h1 id="production-ai-llm-engineering-quick-revision">Production AI / LLM Engineering — Quick Revision<a class="headerlink" href="#production-ai-llm-engineering-quick-revision" title="Permanent link">&para;</a></h1>
-<p>Key pointers from all 37 documented classes. Open the linked chapter for explanations, code, diagrams, Q&amp;A, and practice actions.</p>
+<p>Key pointers from all 38 documented classes. Open the linked chapter for explanations, code, diagrams, Q&amp;A, and practice actions.</p>
 <p><a href="index.html">Course index</a></p>
 <h2 id="class-01-induction-and-the-research-to-production-roadmap">Class 01: Induction and the Research-to-Production Roadmap<a class="headerlink" href="#class-01-induction-and-the-research-to-production-roadmap" title="Permanent link">&para;</a></h2>
 <p><a href="Class_01_Induction_and_Course_Roadmap_Notes.html">Full class notes</a></p>
@@ -3656,6 +3706,18 @@
 <li>Treat the class’s graph-degree suggestion as a sample heuristic, not a universal quality threshold.</li>
 </ul>
 <hr />
+<h2 id="class-40-advanced-graphrag-and-hybrid-retrieval">Class 40: Advanced GraphRAG and Hybrid Retrieval<a class="headerlink" href="#class-40-advanced-graphrag-and-hybrid-retrieval" title="Permanent link">&para;</a></h2>
+<p><a href="Class_40_Advanced_GraphRAG_Hybrid_Retrieval_Notes.html">Full class notes</a></p>
+<ul>
+<li>Hybrid RAG can combine vector, BM25, and graph retrieval to cover different question types.</li>
+<li>Route questions by their information need and measure routing errors and fallback behavior.</li>
+<li>Graph search follows entities, attributes, communities, and relationships; it is not inherently vector similarity.</li>
+<li>Keep source provenance attached to chunks and extracted graph facts.</li>
+<li>An ontology guides graph construction; strict rules can lose facts when unstructured documents vary.</li>
+<li>Treat a small demo’s relevance or faithfulness score as a diagnostic, not a benchmark result.</li>
+<li>Use a dedicated Neo4j test instance before any reset operation.</li>
+</ul>
+<hr />
 
 
 
@@ -3691,7 +3753,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="Class_38_GraphRAG_and_Ontology_Notes.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: 38 · GraphRAG and ontologies">
+          <a href="Class_40_Advanced_GraphRAG_Hybrid_Retrieval_Notes.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: 40 · Advanced GraphRAG and hybrid retrieval">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -3701,7 +3763,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                38 · GraphRAG and ontologies
+                40 · Advanced GraphRAG and hybrid retrieval
               </div>
             </div>
           </a>

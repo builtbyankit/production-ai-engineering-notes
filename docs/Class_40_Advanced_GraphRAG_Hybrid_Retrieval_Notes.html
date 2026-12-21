@@ -1,0 +1,2601 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Notes for 38 Krish Naik Academy recordings with reviewable transcripts, with code, diagrams, Q&A, and quick revision.">
+      
+      
+      
+        <link rel="canonical" href="https://builtbyankit.github.io/production-ai-engineering-notes/Class_40_Advanced_GraphRAG_Hybrid_Retrieval_Notes.html">
+      
+      
+        <link rel="prev" href="Class_38_GraphRAG_and_Ontology_Notes.html">
+      
+      
+        <link rel="next" href="Course_Quick_Revision.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>40 · Advanced GraphRAG and hybrid retrieval - Production AI Engineering Notes</title>
+      
+    
+    
+      <link rel="stylesheet" href="assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+    
+      <link rel="stylesheet" href="stylesheets/extra.css">
+    
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#class-40-advanced-graphrag-and-hybrid-retrieval" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="index.html" title="Production AI Engineering Notes" class="md-header__button md-logo" aria-label="Production AI Engineering Notes" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Production AI Engineering Notes
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              40 · Advanced GraphRAG and hybrid retrieval
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="index.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Course overview
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="Class_01_Induction_and_Course_Roadmap_Notes.html" class="md-tabs__link">
+          
+  
+  
+  Foundations
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="Class_04_Transformers_101_Part_1_Notes.html" class="md-tabs__link">
+          
+  
+  
+  Transformers
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="Class_11_Tokenization_Foundations_Notes.html" class="md-tabs__link">
+          
+  
+  
+  Tokenization
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="Class_15_Prompt_Engineering_Notes.html" class="md-tabs__link">
+          
+  
+  
+  Prompting and structure
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="Class_17_DSPy_Part_1_Notes.html" class="md-tabs__link">
+          
+  
+  
+  DSPy
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="Class_19_Fine_Tuning_Transformer_Architectures_Notes.html" class="md-tabs__link">
+          
+  
+  
+  Fine-tuning and inference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="Class_24_LLM_Scaling_Laws_Notes.html" class="md-tabs__link">
+          
+  
+  
+  Model scaling
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="Class_25_AI_Application_Engineering_and_RAG_Foundations_Notes.html" class="md-tabs__link">
+          
+  
+  
+  RAG and agents
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="Course_Quick_Revision.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Quick revision
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="downloads.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Downloads
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="index.html" title="Production AI Engineering Notes" class="md-nav__button md-logo" aria-label="Production AI Engineering Notes" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Production AI Engineering Notes
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Course overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_01_Induction_and_Course_Roadmap_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01 · Induction and course roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_02_Software_Setup_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02 · Software setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_03_PyTorch_Fundamentals_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03 · PyTorch fundamentals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transformers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Transformers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_04_Transformers_101_Part_1_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    04 · Transformers 101, part 1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_05_Transformers_101_Part_2_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05 · Transformers 101, part 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_06_Multi_Head_Attention_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    06 · Multi-head attention
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_07_Transformer_Architecture_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    07 · Transformer architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_08_Annotated_Transformer_Implementation_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    08 · Transformer implementation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_09_Transformer_Training_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    09 · Transformer training
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_10_Transformer_Training_and_Inference_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10 · Training and inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tokenization
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tokenization
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_11_Tokenization_Foundations_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11 · Tokenization foundations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_12_Subword_Tokenization_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12 · Subword tokenization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_13_Custom_Domain_Tokenization_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13 · Custom domain tokenization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_14_Offset_Mapping_and_Prompting_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14 · Offset mapping and prompting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompting and structure
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Prompting and structure
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_15_Prompt_Engineering_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15 · Prompt engineering
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_16_Structured_Generation_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    16 · Structured generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DSPy
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    DSPy
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_17_DSPy_Part_1_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    17 · DSPy, part 1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_18_DSPy_Part_2_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    18 · DSPy, part 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fine-tuning and inference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Fine-tuning and inference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_19_Fine_Tuning_Transformer_Architectures_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    19 · Fine-tuning architectures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_20_KV_Cache_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    20 · KV cache
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_21_Attention_Variants_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    21 · Attention variants
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_22_MLA_and_RoPE_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    22 · MLA and RoPE
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_23_FlashAttention_and_PyTorch_SDPA_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    23 · FlashAttention and SDPA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model scaling
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Model scaling
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_24_LLM_Scaling_Laws_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    24 · Scaling laws
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RAG and agents
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    RAG and agents
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_25_AI_Application_Engineering_and_RAG_Foundations_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    25 · Application engineering and RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_26_LangChain_RAG_HR_Assistant_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    26 · LangChain HR assistant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_27_LangGraph_Foundations_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    27 · LangGraph foundations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_28_LangGraph_Workflows_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    28 · LangGraph workflows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_29_General_Discussion_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    29 · General discussion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_30_LlamaIndex_Foundations_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    30 · LlamaIndex foundations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_31_LlamaIndex_Hybrid_Retrieval_and_Fusion_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    31 · Hybrid retrieval and fusion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_32_LlamaIndex_Reranking_and_RAG_Evaluation_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    32 · Reranking and RAG evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_33_Query_Transformation_and_Text_to_SQL_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    33 · Query transformation and Text-to-SQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_34_Text_to_SQL_Production_and_LlamaIndex_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    34 · Text-to-SQL production and LlamaIndex
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_35_Multimodal_RAG_ColPali_Visual_Retrieval_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    35 · ColPali visual retrieval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_36_Document_Parsing_OCR_Layout_Detection_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    36 · Document parsing and OCR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Class_38_GraphRAG_and_Ontology_Notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    38 · GraphRAG and ontologies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    40 · Advanced GraphRAG and hybrid retrieval
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="Class_40_Advanced_GraphRAG_Hybrid_Retrieval_Notes.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    40 · Advanced GraphRAG and hybrid retrieval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#quick-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick Updates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#session-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Session map
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hybrid-retrieval-with-neo4j" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hybrid retrieval with Neo4j
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#llamaindex-local-and-global-graphrag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LlamaIndex local and global GraphRAG
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ontology-and-graph-maintenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ontology and graph maintenance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#whats-next" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What's Next
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#live-qa-highlights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Live Q&amp;A Highlights
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#key-pointers-to-remember" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Key Pointers to Remember
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#instructor-materials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Instructor Materials
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#action-items-after-class-40" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Action Items After Class 40
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Course_Quick_Revision.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick revision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="downloads.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Downloads
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#quick-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick Updates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#session-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Session map
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hybrid-retrieval-with-neo4j" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hybrid retrieval with Neo4j
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#llamaindex-local-and-global-graphrag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LlamaIndex local and global GraphRAG
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ontology-and-graph-maintenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ontology and graph maintenance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#whats-next" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What's Next
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#live-qa-highlights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Live Q&amp;A Highlights
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#key-pointers-to-remember" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Key Pointers to Remember
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#instructor-materials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Instructor Materials
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#action-items-after-class-40" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Action Items After Class 40
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="class-40-advanced-graphrag-and-hybrid-retrieval">Class 40: Advanced GraphRAG and Hybrid Retrieval<a class="headerlink" href="#class-40-advanced-graphrag-and-hybrid-retrieval" title="Permanent link">&para;</a></h1>
+<p><strong>Date:</strong> 19 December 2026<br>
+<strong>Instructor:</strong> Paul<br>
+<strong>Recording:</strong> <a href="https://learn.krishnaikacademy.com/web/courses/6a16f8935e281281cd6b1128?chapter=6b27202fe12047244114f9e2">Watch Class 40</a><br>
+<strong>Duration:</strong> 2 hr 43 min 42 sec<br>
+<strong>Scope:</strong> Combining Neo4j knowledge graphs with vector and BM25 retrieval; routing simple, relational, and complex questions; LlamaIndex local/global GraphRAG; graph traversal and faithfulness/relevance checks.</p>
+<h2 id="quick-updates">Quick Updates<a class="headerlink" href="#quick-updates" title="Permanent link">&para;</a></h2>
+<ul>
+<li>This session continued the graph module with two additional notebooks: a LangChain hybrid retriever and a LlamaIndex GraphRAG workflow. The matching instructor materials are in <a href="https://github.com/sourangshupal/graph-rag">sourangshupal/graph-rag</a>, specifically <code>02_graphrag_langchain.ipynb</code>, <code>03_graphrag_llamaindex.ipynb</code>, and <code>05_graphrag_ontologies.md</code>.</li>
+<li>Neo4j Aura may pause its instance; resume it before connecting. The class also encountered an SSL certificate issue and imported the certificate to restore the connection.</li>
+<li>Paul previewed vector quantization, semantic caching, Self-RAG, adaptive RAG, and corrective RAG for upcoming sessions. RAPTOR was mentioned as optional hierarchical retrieval reading.</li>
+<li>The course description linked a “SINGLE-DUAL-STAGE” Notion page, which does not match this class. The instructor repository above provides the corresponding notebooks, so the excerpts below come from those files.</li>
+</ul>
+<h2 id="session-map">Session map<a class="headerlink" href="#session-map" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TD
+  D[Documents] --&gt; C[Chunking]
+  C --&gt; V[Vector embeddings and index]
+  C --&gt; G[Graph extraction and Neo4j]
+  C --&gt; B[BM25 index]
+  Q[Question] --&gt; R[Question router]
+  R --&gt;|simple| V
+  R --&gt;|relational| G
+  R --&gt;|complex| H[Hybrid retrieval]
+  V --&gt; H
+  B --&gt; H
+  G --&gt; H
+  H --&gt; A[Answer with evidence]</code></pre>
+<p>The practical system combined retrieval paths instead of replacing the vector index with a graph. A router selected a vector path for simpler questions, Text-to-Cypher for relational questions, and hybrid retrieval for more involved questions. The exact routing labels and thresholds belong to this notebook implementation, not a general standard.</p>
+<h2 id="hybrid-retrieval-with-neo4j">Hybrid retrieval with Neo4j<a class="headerlink" href="#hybrid-retrieval-with-neo4j" title="Permanent link">&para;</a></h2>
+<p>The first notebook reused the class’s PDF loading and recursive character splitting, then sent chunks along multiple paths. Vector embeddings supported semantic search; BM25 supplied lexical matching; a graph transformer extracted entities and relationships into Neo4j. An ensemble retriever combined vector and sparse results, while graph queries supplied connected facts. The instructor noted that the LangChain ensemble retriever had moved to the <code>langchain-classic</code> package in the installed setup, so imports are version-sensitive.</p>
+<p>The routing example separated three query shapes:</p>
+<ul>
+<li><strong>Simple:</strong> retrieve passages through the vector route.</li>
+<li><strong>Relational:</strong> generate or execute a Cypher query against the graph.</li>
+<li><strong>Complex:</strong> combine graph and passage retrieval.</li>
+</ul>
+<p>This is a useful design pattern when questions vary in structure, but a router can choose the wrong path. Evaluate routing accuracy and fallback behavior on real questions. Preserve chunk IDs and source metadata across all paths so answers can be traced back to the source document.</p>
+<p>The notebook’s LangGraph router makes the mapping explicit:</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">route_query</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">GraphRAGState</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"vector"</span><span class="p">,</span> <span class="s2">"graph"</span><span class="p">,</span> <span class="s2">"hybrid"</span><span class="p">]:</span>
+    <span class="n">query_type</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"query_type"</span><span class="p">,</span> <span class="s2">"simple"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">query_type</span> <span class="o">==</span> <span class="s2">"simple"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"vector"</span>
+    <span class="k">elif</span> <span class="n">query_type</span> <span class="o">==</span> <span class="s2">"relational"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"graph"</span>
+    <span class="k">return</span> <span class="s2">"hybrid"</span>
+</code></pre></div>
+<p>This is a compact excerpt from <code>02_graphrag_langchain.ipynb</code>; it shows the demo’s route mapping, not a production classifier or a claim that the three labels are universal.</p>
+<p>The notebook reset Neo4j before loading the new sample data because it reused an instance populated by the earlier graph-construction notebook. Resetting a shared database is destructive; isolate experiments or confirm the target database before using a reset operation. The live session also showed that connection setup and certificate configuration can fail independently of graph logic.</p>
+<h2 id="llamaindex-local-and-global-graphrag">LlamaIndex local and global GraphRAG<a class="headerlink" href="#llamaindex-local-and-global-graphrag" title="Permanent link">&para;</a></h2>
+<p>The second workflow built a graph and community summaries, then compared local and global queries. Local search focuses on relevant entities and their nearby graph context. Global search uses community summaries to synthesize themes across a corpus. The class demonstrated a hybrid option as well. The notebook’s bundled input is a 33-page climate-change guide. Paul cautioned that output quality should be checked against the source rather than judged by fluency alone.</p>
+<p>In <code>03_graphrag_llamaindex.ipynb</code>, the query engine is configured to combine local and global context:</p>
+<div class="highlight"><pre><span></span><code><span class="n">query_engine</span> <span class="o">=</span> <span class="n">GraphRAGQueryEngine</span><span class="p">(</span>
+    <span class="n">index</span><span class="o">=</span><span class="n">index</span><span class="p">,</span>
+    <span class="n">graphrag_store</span><span class="o">=</span><span class="n">graphrag_store</span><span class="p">,</span>
+    <span class="n">llm</span><span class="o">=</span><span class="n">generation_llm</span><span class="p">,</span>
+    <span class="n">mode</span><span class="o">=</span><span class="s2">"hybrid"</span><span class="p">,</span>
+    <span class="n">similarity_top_k</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+<p>Here, <code>similarity_top_k=5</code> caps the local entity context in this example; global community selection is handled separately by the notebook’s summary-selection method.</p>
+<p>Community detection and graph traversal are distinct from vector similarity. Graph retrieval depends on extracted nodes, edges, attributes, and the configured traversal or summary-selection method. It is not automatically BM25 and is not necessarily semantic search. Current <a href="https://neo4j.com/docs/neo4j-graphrag-python/current/user_guide_rag.html">Neo4j GraphRAG documentation</a> distinguishes vector, hybrid, hybrid-plus-Cypher, and text-to-Cypher retrievers. LlamaIndex’s <a href="https://developers.llamaindex.ai/python/framework/module_guides/indexing/lpg_index_guide/">PropertyGraphIndex guide</a> likewise describes graph construction and multiple retrieval methods; the custom community-summary flow here is notebook-specific. A combined application can still use a vector retriever alongside graph search, as this class did.</p>
+<p>The instructor demonstrated direct Cypher for entity counts and connected paths, then evaluated generated answers with faithfulness and answer-relevancy measures. The observed score was an exploratory result without a complete ground-truth benchmark. Treat it as a diagnostic for this sample, not proof that GraphRAG generally reduces hallucinations or achieves a fixed relevance level.</p>
+<h2 id="ontology-and-graph-maintenance">Ontology and graph maintenance<a class="headerlink" href="#ontology-and-graph-maintenance" title="Permanent link">&para;</a></h2>
+<p>Paul emphasized ontology design as the difficult part of graph construction, especially for unstructured documents. A schema can constrain entity and relationship extraction, but an overly strict schema may discard facts when documents vary. A permissive schema can admit inconsistent or unsupported relationships. Domain knowledge, representative data, and human review remain important; automatic ontology generation should be tested against the actual document mix.</p>
+<p>For changing data, the Q&amp;A recommended defining at least a first-level domain boundary and a small set of stable rules, then updating those rules as the documents evolve. A graph can combine facts from multiple documents, but additions and changes need provenance and conflict handling. The session did not provide a complete incremental-update algorithm.</p>
+<p>The instructor described ontology as a construction-time aid: define allowed nodes and relationships for extraction and graph building. It is not ordinarily passed as a retrieval-time object; the resulting graph structure supports later traversal. The precise representation can be a prompt, structured output schema, Markdown rulebook, or another application format.</p>
+<h2 id="whats-next">What's Next<a class="headerlink" href="#whats-next" title="Permanent link">&para;</a></h2>
+<p>Paul planned to cover vector quantization and its storage impact, semantic caching for queries and responses, then Self-RAG and other adaptive or corrective RAG patterns. He also expected to finish the remaining RAG module topics before moving to fine-tuning.</p>
+<h2 id="live-qa-highlights">Live Q&amp;A Highlights<a class="headerlink" href="#live-qa-highlights" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Question / topic</th>
+<th>Key answer and follow-up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Should a changing GraphRAG system rebuild the entire graph for every new document?</td>
+<td>A graph may contain data from many documents, but define stable domain boundaries and rules first. Update rules when the source structure changes; the class did not specify a complete change-detection or migration method.</td>
+</tr>
+<tr>
+<td>Where is an ontology stored, and what format should it use?</td>
+<td>It is a rulebook describing allowed entities and relationships. It may be represented in Markdown or structured output, among other formats; choose the shape the extraction application can validate.</td>
+</tr>
+<tr>
+<td>When is the ontology supplied to the LLM?</td>
+<td>During graph construction, where it constrains entity and relationship extraction. Paul clarified that the ontology itself is not a retrieval-time input; graph structure improves later retrieval.</td>
+</tr>
+<tr>
+<td>Does graph retrieval compare a question with vectors like a vector database?</td>
+<td>Not in the demonstrated graph-only route. Local search used graph entities, attributes, communities, and connected relationships; the session also combined graph results with vector retrieval in the hybrid path.</td>
+</tr>
+<tr>
+<td>How can graph retrieval move between entities?</td>
+<td>Traversal follows stored relationships. The allowable depth and starting entities affect results; unbounded traversal can return too much context.</td>
+</tr>
+<tr>
+<td>How can teams design ontologies for unstructured data?</td>
+<td>The instructor said robust automatic solutions remain difficult. Domain experts and annotation/review are still useful, because document variation can violate strict rules or cause extraction to invent relations.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="key-pointers-to-remember">Key Pointers to Remember<a class="headerlink" href="#key-pointers-to-remember" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Hybrid RAG can combine vector, BM25, and graph retrieval to cover different question types.</li>
+<li>Route questions by their information need and measure routing errors and fallback behavior.</li>
+<li>Graph search follows entities, attributes, communities, and relationships; it is not inherently vector similarity.</li>
+<li>Keep source provenance attached to chunks and extracted graph facts.</li>
+<li>An ontology guides graph construction; strict rules can lose facts when unstructured documents vary.</li>
+<li>Treat a small demo’s relevance or faithfulness score as a diagnostic, not a benchmark result.</li>
+<li>Use a dedicated Neo4j test instance before any reset operation.</li>
+</ul>
+<h2 id="instructor-materials">Instructor Materials<a class="headerlink" href="#instructor-materials" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://github.com/sourangshupal/graph-rag">Instructor repository and setup notes</a></li>
+<li><a href="https://github.com/sourangshupal/graph-rag/blob/GraphRAG/02_graphrag_langchain.ipynb">LangChain and Neo4j hybrid retrieval notebook</a></li>
+<li><a href="https://github.com/sourangshupal/graph-rag/blob/GraphRAG/03_graphrag_llamaindex.ipynb">LlamaIndex GraphRAG notebook</a></li>
+<li><a href="https://github.com/sourangshupal/graph-rag/blob/GraphRAG/05_graphrag_ontologies.md">Ontology design notes</a></li>
+<li>The notebook sample corpus is the repository’s <code>data/Understanding_Climate_Change.pdf</code> (33 pages).</li>
+</ul>
+<h2 id="action-items-after-class-40">Action Items After Class 40<a class="headerlink" href="#action-items-after-class-40" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><input type="checkbox" disabled/> Compare vector, BM25, graph, and hybrid routes on a small question set with source-grounded expected answers.</li>
+<li class="task-list-item"><input type="checkbox" disabled/> Inspect extracted nodes and edges for unsupported relations and missing provenance.</li>
+<li class="task-list-item"><input type="checkbox" disabled/> Test an ontology against documents with different structures before applying it to the full corpus.</li>
+</ul>
+<hr />
+<p><em>Notes compiled from the full Class 40 transcript and the course recording — “19 Dec Advanced RAG,” Production AI Engineering, Krish Naik Academy.</em></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="Class_38_GraphRAG_and_Ontology_Notes.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: 38 · GraphRAG and ontologies">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                38 · GraphRAG and ontologies
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="Course_Quick_Revision.html" class="md-footer__link md-footer__link--next" aria-label="Next: Quick revision">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Quick revision
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="assets/vendor/katex/katex.min.js"></script>
+      
+        <script src="assets/vendor/mermaid/mermaid.min.js"></script>
+      
+        <script src="javascripts/render.js"></script>
+      
+    
+  </body>
+</html>

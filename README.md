@@ -1,6 +1,6 @@
 # Production AI Engineering — MkDocs Notes
 
-Study notes for 37 Krish Naik Academy classes with reviewable transcripts, from 19 July 2026 to 13 December 2026, covering approximately 124 hours, 1214 Q&A entries, and 113 diagrams. 2 additional recordings are listed as awaiting transcripts.
+Study notes for 38 Krish Naik Academy classes with reviewable transcripts, from 19 July 2026 to 19 December 2026, covering approximately 127 hours, 1220 Q&A entries, and 114 diagrams. 3 additional recordings are listed as awaiting transcripts.
 
 The site uses MkDocs with its standard Read the Docs theme: a sidebar, search, readable class pages, syntax-highlighted code, equations, and Mermaid diagrams.
 

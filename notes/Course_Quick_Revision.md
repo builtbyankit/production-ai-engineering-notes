@@ -1,6 +1,6 @@
 # Production AI / LLM Engineering — Quick Revision
 
-Key pointers from all 37 documented classes. Open the linked chapter for explanations, code, diagrams, Q&A, and practice actions.
+Key pointers from all 38 documented classes. Open the linked chapter for explanations, code, diagrams, Q&A, and practice actions.
 
 [Course index](Course_Notes_Index.md)
 
@@ -806,5 +806,19 @@ Key pointers from all 37 documented classes. Open the linked chapter for explana
 - Keep source references on extracted facts so graph answers can be verified against original documents.
 - Cypher is Neo4j’s graph query language; it is distinct from SQL and GraphQL.
 - Treat the class’s graph-degree suggestion as a sample heuristic, not a universal quality threshold.
+
+---
+
+## Class 40: Advanced GraphRAG and Hybrid Retrieval
+
+[Full class notes](Class_40_Advanced_GraphRAG_Hybrid_Retrieval_Notes.md)
+
+- Hybrid RAG can combine vector, BM25, and graph retrieval to cover different question types.
+- Route questions by their information need and measure routing errors and fallback behavior.
+- Graph search follows entities, attributes, communities, and relationships; it is not inherently vector similarity.
+- Keep source provenance attached to chunks and extracted graph facts.
+- An ontology guides graph construction; strict rules can lose facts when unstructured documents vary.
+- Treat a small demo’s relevance or faithfulness score as a diagnostic, not a benchmark result.
+- Use a dedicated Neo4j test instance before any reset operation.
 
 ---
